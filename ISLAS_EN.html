@@ -987,7 +987,7 @@ const gcT=t=>`var(${GR[t.g].v})`;
 card('analisis',{n:"A1",kind:"Typologies",t:"Seven island types",wide:true,
   q:"Which islands are alike on their raw values, and which group do the Canary Islands fall into?",
   data:"portal_tipologias_v1 (v4.3 bundle). Ward on standardised raw medians of 20 indicators (65+, unemployment, education, foreign-born, one-person households, LST, NDVI, hospital, elevation, low coast, PM2.5, ΔT 2050, internal spread and concentration of V); k = 7 chosen by silhouette.",
-  warn:"Silhouette ≈ 0.14 with k = 7: groups are weakly separated and an island near the edge could switch group (v4.2 gave 5 groups and v4.3 gives 7 again). Labels are automatic and relative to the study median (which is why Mauritius or Polynesia come out as “cool”): do not quote them without review. Asterisk = many imputed indicators.",
+  warn:"Still based on v4.3 data: it does not yet include the corrected v4.9 climate for Hawaii, Puerto Rico, Okinawa, Mauritius, New Caledonia, Tasmania and Lofoten (being recomputed). Silhouette ≈ 0.14 with k = 7: groups are weakly separated and an island near the edge could switch group (v4.2 gave 5 groups and v4.3 gives 7 again). Labels are automatic and relative to the study median (which is why Mauritius or Polynesia come out as “cool”): do not quote them without review. Asterisk = many imputed indicators.",
   draw({fig,read}){
     const L=TI2().filter(t=>t.tipo),K=d3.groups(L,t=>t.tipo.k).sort((a,b)=>a[0]-b[0]);
     const w=fig.append('div').attr('class','tipos');
@@ -1002,7 +1002,7 @@ let LV='V';
 card('analisis',{n:"A2",kind:"LISA",t:"How many people live in vulnerability hotspots",wide:true,ctl:true,
   q:"On which islands is vulnerability concentrated in contiguous neighbourhoods (high-high hotspots), and how many people does it affect?",
   data:"portal_lisa_poblacion_v1 and portal_lisa_global_v1 (v4.3 bundle). Local LISA with 8 nearest neighbours and 999 permutations, p < 0.05; global Moran’s I in brackets.",
-  warn:"With few areas (Guernsey, Jersey, Scilly, Estonia) almost nothing is significant: 0 % does not mean no hotspots, but lack of resolution.",
+  warn:"Still based on v4.3 data: it does not yet include the corrected v4.9 climate for Hawaii, Puerto Rico, Okinawa, Mauritius, New Caledonia, Tasmania and Lofoten (being recomputed). With few areas (Guernsey, Jersey, Scilly, Estonia) almost nothing is significant: 0 % does not mean no hotspots, but lack of resolution.",
   setup(ctx){mkSelect(ctx.ctl,'Index',[['V','V, vulnerability'],['E','E, exposure'],['S','S, sensitivity']],LV,v=>{LV=v;R[ctx.idx]()})},
   draw({fig,read}){
     const K=[['HH','High-high hotspot','var(--dvH)'],['HL','High among low','color-mix(in srgb,var(--dvH) 45%,var(--paper))'],['LH','Low among high','color-mix(in srgb,var(--dvL) 45%,var(--paper))'],['LL','Low-low coldspot','var(--dvL)'],['ns','Not significant','var(--faint)']];
@@ -1020,7 +1020,7 @@ card('analisis',{n:"A2",kind:"LISA",t:"How many people live in vulnerability hot
 card('analisis',{n:"A3",kind:"Sensitivity",t:"Does the index hold if the computation choices change?",
   q:"How much does the order of neighbourhoods move when weights, normalisation change or an indicator is dropped?",
   data:"portal_sensibilidad_territorios_v1 (v4.3 bundle). For each territory: median Spearman correlation between the base index and its variants, % of areas that stay in the most vulnerable 20 % in all of them, and the indicator whose removal changes the order most.",
-  warn:"A low stable % does not invalidate the index: it says the top-20 % boundary is fuzzy and that ranges (V_p10–V_p90) are better read than ranks.",
+  warn:"Still based on v4.3 data: it does not yet include the corrected v4.9 climate for Hawaii, Puerto Rico, Okinawa, Mauritius, New Caledonia, Tasmania and Lofoten (being recomputed). A low stable % does not invalidate the index: it says the top-20 % boundary is fuzzy and that ranges (V_p10–V_p90) are better read than ranks.",
   draw({fig,read}){
     const L=TI2().filter(t=>t.sens&&t.sens.rho!=null).sort((a,b)=>b.sens.top20-a.sens.top20);
     const W=430,rh=15,m={l:150,r:40,t:24,b:24},H=m.t+L.length*rh+m.b,svg=svgOf(fig,W,H,'Sensitivity');
@@ -1038,7 +1038,7 @@ card('analisis',{n:"A3",kind:"Sensitivity",t:"Does the index hold if the computa
 card('analisis',{n:"A4",kind:"Unit size",t:"Does the map change if the neighbourhoods change?",
   q:"If areas are aggregated to hexagonal cells or to the 1 km grid, is the order similar to that of the official areas?",
   data:"portal_maup_v1 (v4.3 bundle). Spearman between V by official area and V re-aggregated at each scale (assigned back to the area), and % of population entering or leaving the top 20 %.",
-  warn:"Where the official area is already larger than the cell (municipalities, parishes) the comparison equals 1 by construction.",
+  warn:"Still based on v4.3 data: it does not yet include the corrected v4.9 climate for Hawaii, Puerto Rico, Okinawa, Mauritius, New Caledonia, Tasmania and Lofoten (being recomputed). Where the official area is already larger than the cell (municipalities, parishes) the comparison equals 1 by construction.",
   draw({fig,read}){
     const SC=[['h3_r9','H3 r9 (~0,1 km²)'],['h3_r8','H3 r8 (~0,7 km²)'],['malla_1km','1 km grid'],['h3_r7','H3 r7 (~5 km²)']];
     const L=TI2().filter(t=>t.maup).map(t=>({t,v:Object.fromEntries(t.maup.map(r=>[r[0],r]))})).filter(d=>d.v.h3_r7).sort((a,b)=>a.v.h3_r7[2]-b.v.h3_r7[2]);
