@@ -46,7 +46,7 @@ const col=k=>`${k}_${ESC}`;
 /* ---- colores ---- */
 const seq5=['--s0','--s1','--s2','--s3','--s4'].map(v=>`var(${v})`);
 const cssv=v=>getComputedStyle(document.documentElement).getPropertyValue(v.replace(/var\((.*)\)/,'$1')).trim()||'#999';
-const TC={1:'var(--t1)',2:'var(--t2)',3:'var(--t3)',4:'var(--t4)',5:'var(--t5)'};
+const TC={1:'var(--t1)',2:'var(--t2)',3:'var(--t3)',4:'var(--t4)',5:'var(--t5)',6:'var(--t6)'};
 const LC={AA:'var(--dvH)',BB:'var(--dvL)',AB:'color-mix(in srgb,var(--dvH) 35%,var(--paper))',BA:'color-mix(in srgb,var(--dvL) 35%,var(--paper))',ns:'var(--na)'};
 const LN={AA:'High-high',BB:'Low-low',AB:'High among low',BA:'Low among high',ns:'Not significant'};
 const qScale=(vals,inv)=>d3.scaleQuantile().domain(vals.filter(ok)).range(inv?seq5.slice().reverse():seq5);

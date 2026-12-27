@@ -274,9 +274,9 @@ table.mt th.s{cursor:pointer}
 .pz-tools a.langsw{display:inline-flex;align-items:center;border:1px solid var(--line);background:var(--paper);color:var(--muted);border-radius:999px;padding:.34rem .75rem;font:600 12px var(--body);text-decoration:none}
 .pz-tools a.langsw:hover{color:var(--ink);border-color:var(--muted)}
 
-:root{--accent:#2F5D8C;--s0:#F3E9DA;--s1:#E6C49B;--s2:#D38D57;--s3:#A9572A;--s4:#5E2A10;--t1:#7A4FB0;--t2:#0F7B6C;--t3:#A11D3A;--t4:#8A6A1F;--t5:#1740B0}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--accent:#7FB0E0;--accent-ink:#0C0F18;--s0:#2A1D14;--s1:#5A3920;--s2:#9A5F31;--s3:#D58B52;--s4:#F4C79A;--t1:#B68BEA;--t2:#5CC8B4;--t3:#F27A93;--t4:#D9B45A;--t5:#7FA2FF}}
-:root[data-theme="dark"]{--accent:#7FB0E0;--accent-ink:#0C0F18;--s0:#2A1D14;--s1:#5A3920;--s2:#9A5F31;--s3:#D58B52;--s4:#F4C79A;--t1:#B68BEA;--t2:#5CC8B4;--t3:#F27A93;--t4:#D9B45A;--t5:#7FA2FF}
+:root{--accent:#2F5D8C;--s0:#F3E9DA;--s1:#E6C49B;--s2:#D38D57;--s3:#A9572A;--s4:#5E2A10;--t1:#7A4FB0;--t2:#0F7B6C;--t3:#A11D3A;--t4:#8A6A1F;--t5:#1740B0;--t6:#C2571A}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--accent:#7FB0E0;--accent-ink:#0C0F18;--s0:#2A1D14;--s1:#5A3920;--s2:#9A5F31;--s3:#D58B52;--s4:#F4C79A;--t1:#B68BEA;--t2:#5CC8B4;--t3:#F27A93;--t4:#D9B45A;--t5:#7FA2FF;--t6:#F29A5C}}
+:root[data-theme="dark"]{--accent:#7FB0E0;--accent-ink:#0C0F18;--s0:#2A1D14;--s1:#5A3920;--s2:#9A5F31;--s3:#D58B52;--s4:#F4C79A;--t1:#B68BEA;--t2:#5CC8B4;--t3:#F27A93;--t4:#D9B45A;--t5:#7FA2FF;--t6:#F29A5C}
 .cmap{position:relative}.cmap canvas{width:100%;display:block;cursor:pointer}
 .sugg{display:grid;gap:2px;max-height:240px;overflow:auto;margin-top:6px}
 .sugg button{text-align:left;font:inherit;font-size:13px;background:var(--paper);border:1px solid var(--line);border-radius:6px;padding:4px 8px;color:var(--ink);cursor:pointer}
@@ -345,7 +345,7 @@ input.tsearch{font:inherit;font-size:13px;padding:4px 8px;border:1px solid var(-
   <div class="grid">
     <article class="card wide"><div class="tag"><b>05</b><span>Tipologías</span></div><h2 id="t05">Cuatro perfiles de región</h2>
       <div class="split"><div class="amap" id="m05"></div><div class="tipos" id="c05"></div></div>
-      <dl class="ficha"><dt>Datos</dt><dd>nuts3_datos.csv. A escala municipal hay 5 tipologías (tipologias_perfil.csv), que se ven en el módulo Mapa.</dd><dt>Cuidado</dt><dd>Los números de tipología pueden cambiar entre versiones: léase el nombre.</dd></dl></article>
+      <dl class="ficha"><dt>Datos</dt><dd>nuts3_datos.csv. A escala municipal hay 6 tipologías (tipologias_perfil.csv), que se ven en el módulo Mapa.</dd><dt>Cuidado</dt><dd>Los números de tipología pueden cambiar entre versiones: léase el nombre.</dd></dl></article>
     <article class="card wide"><div class="tag"><b>06</b><span>LISA</span></div><h2 id="t06">Conglomerados de vulnerabilidad alta</h2>
       <div class="split"><div class="amap" id="m06"></div><div><div class="ramp" id="r06"></div><div class="rows bars" id="c06"></div><p class="read">Moran local de V (toda Europa), sin corrección por comparaciones múltiples: es exploratorio. Alto-alto: unidad vulnerable rodeada de vulnerables. Las barras cuentan municipios alto-alto por país.</p></div></div></article>
   </div>
