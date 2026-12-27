@@ -290,7 +290,7 @@ input.tsearch{font:inherit;font-size:13px;padding:4px 8px;border:1px solid var(-
 <div class="herowrap"><header class="hero">
  <div class="hero-grid">
   <div>
-   <p class="eyebrow"><span>PENSARes · Europe · 38 countries · data v1.3 · 22/12/2026</span></p>
+   <p class="eyebrow"><span>PENSARes · Europe · 38 countries · data v1.5 · 27/12/2026</span></p>
    <h1>Europe <em>vulnerable</em> to heat</h1>
    <p class="lead">A climate and social vulnerability index for 98,123 municipalities and 1,428 NUTS3 regions of the European Union, EFTA, the United Kingdom and the Western Balkans, built with the same method as for the Canary Islands, the islands study and Africa: exposure, sensitivity and adaptive capacity, today and under the climate of 2050 and 2090.</p>
    <div class="hero-nums"><div><b>38</b><span>countries</span></div><div><b id="hnPob">—</b><span>inhabitants</span></div><div><b>98,123</b><span>municipalities</span></div><div><b>1,428</b><span>NUTS3 regions</span></div></div>
@@ -322,7 +322,7 @@ input.tsearch{font:inherit;font-size:13px;padding:4px 8px;border:1px solid var(-
       <div class="ctl"><label>Show <select id="v01"><option value="V">Index V</option><option value="E">Exposure E</option><option value="S">Sensitivity S</option><option value="AC">Adaptive capacity AC</option></select></label></div>
       <div class="split"><div class="amap" id="m01"></div><div><div class="ramp" id="r01"></div><p class="read" id="rd01"></p><div class="rows" id="top01"></div></div></div>
       <dl class="ficha"><dt>Data</dt><dd>1,428 NUTS3 2024 regions; values weighted by the population of their municipalities. Click a region to see its municipalities in the Map module.</dd></dl></article>
-    <article class="card wide"><div class="tag"><b>02</b><span>Range by country</span></div><h2>Serbia, Greece, Albania and Montenegro have the highest median; Iceland, Ireland and the Netherlands the lowest</h2>
+    <article class="card wide"><div class="tag"><b>02</b><span>Range by country</span></div><h2>Serbia, North Macedonia, Greece and Albania have the highest median; Iceland, Ireland and the Netherlands the lowest</h2>
       <div class="rows" id="c02"></div>
       <p class="read">Tick: population-weighted median (percentile across Europe). Band: 10 % to 90 % of municipalities. Red circle: median under SSP5-8.5 in 2081–2100.</p>
       <dl class="ficha"><dt>Data</dt><dd>paises_resumen.csv. Bosnia and Herzegovina, Kosovo and Liechtenstein have no V for lack of social data.</dd><dt>Caution</dt><dd>Albania, Montenegro, North Macedonia and Serbia have a partial S (3–4 indicators) and no income: their V compares less well.</dd></dl></article>
@@ -376,7 +376,7 @@ input.tsearch{font:inherit;font-size:13px;padding:4px 8px;border:1px solid var(-
        <tr><td>Total mortality</td><td>0.11</td><td>0.43</td></tr>
        <tr><td>Hospital discharges</td><td>−0.05</td><td>−0.24</td></tr></tbody></table></div>
       <p class="read">Spearman correlations with V. In the hottest weeks of each summer (913 NUTS3 regions in 30 countries, 2015–2019 and 2022–2024) deaths rise by 9 %: by 3.6 % in the fifth of regions with the lowest V and by 12.1 % in the fifth with the highest. This is driven mainly by E (0.55) and AC (−0.41); S runs the other way (−0.25).</p>
-      <dl class="ficha"><dt>Caution</dt><dd>An association between regions, not proof of cause. Germany, Ireland, Croatia, Slovenia, Malta, North Macedonia, Bosnia and Kosovo are missing; the United Kingdom stops in 2020. Integrated dataset v1.1.</dd></dl></article>
+      <dl class="ficha"><dt>Caution</dt><dd>An association between regions, not proof of cause. Germany, Ireland, Croatia, Slovenia, Malta, North Macedonia, Bosnia and Kosovo are missing; the United Kingdom stops in 2020. Integrated dataset v1.1; with the corrected climate (v1.5) the correlation with the hot-week rise stays at 0.53.</dd></dl></article>
   </div>
 </section>
 <section class="s" id="refugios">
@@ -415,7 +415,7 @@ input.tsearch{font:inherit;font-size:13px;padding:4px 8px;border:1px solid var(-
 <section class="s"><div class="sechead"><h3 class="sec">Method and quality</h3></div>
 <div class="grid">
 <article class="card"><h2>Indicators in each component</h2><ul class="qa">
-<li><b>E, exposure:</b> days &gt; 35 °C, days &gt; 30 °C, nights &gt; 20 °C and annual maximum Tmax (NEX-GDDP-CMIP6, 1995–2014, median of 5 models, 0.25°). Checked against E-OBS 1991–2020: r = 0.75–0.95.</li>
+<li><b>E, exposure:</b> days &gt; 35 °C, days &gt; 30 °C, nights &gt; 20 °C and annual maximum Tmax (NEX-GDDP-CMIP6, 1995–2014, median of 5 models, 0.25°). Since v1.5 (27/12/2026), corrected month by month to the E-OBS 1995–2014 observed mean where people live: NEX-GDDP gave maxima that were too low on coasts and islands (Italy, Portugal, Malta, Cyprus, Croatia, Montenegro). Mean error against E-OBS by municipality: days &gt; 30 °C from 6.9 to 2.9; nights &gt; 20 °C from 3.4 to 1.3. Days &gt; 35 °C remain somewhat low on the coast (Malta, Portugal).</li>
 <li><b>S, sensitivity:</b> % aged 65+, % under 15, % born abroad, density (EU 2021 census 1 km grid; UK censuses), income (inverted), % of older people living alone (NUTS2) and % of dwellings built before 1981 (NUTS3).</li>
 <li><b>AC, adaptive capacity:</b> driving minutes to the nearest hospital (OSM, GISCO register), employment and unemployment rates (NUTS2) and GDP per capita in PPS (NUTS3).</li>
 <li>Each component is the mean of its indicators' percentiles; V = mean(E, S, 100 − AC). Minimums: E 3 of 4, S 3 of 7, AC 2 of 4. Nothing is imputed.</li>
@@ -437,7 +437,7 @@ input.tsearch{font:inherit;font-size:13px;padding:4px 8px;border:1px solid var(-
 <article class="card wide"><h2>Sources and files</h2><p class="q">Boundaries: GISCO LAU 2024 and NUTS 2024, ONS, geoBoundaries. Population: EU 2021 census grid (GISCO, 1 km) and UK 2021 censuses. Climate: NASA NEX-GDDP-CMIP6 (GFDL-ESM4, IPSL-CM6A-LR, MPI-ESM1-2-HR, MRI-ESM2-0, UKESM1-0-LL) and E-OBS. Hazards: JRC (river floods), ECFAS (coastal), EFFIS (fires). Land: CORINE 2018, HRL imperviousness and tree cover. Air: CAMS. Economy and health: Eurostat, ONS, ESTV, ISTAT, INSEE, INE. Urban heat and refuges: MODIS, GMTED2010, GHSL, Copernicus, ERA5-HEAT, EDO, OpenStreetMap, Yale YCEO. Surveys: ESS, EIGE. Accessibility: OpenStreetMap and GISCO Healthcare. Full integrated dataset (98,123 municipalities, over 900 variables) in Excel, Parquet, CSV and GeoPackage: EUR_CONT_integrado_v1_3, on the WD Elements disk (10_DATOS_EUR_CONT) and in PENSARes_Corpus (10_DATOS/EUR_continental).</p></article>
 </div></section>
 </div>
-<footer><p>PENSARes · Continental Europe, 38 countries · data v1.3 · 22/12/2026. V = mean(E, S, 100 − AC); population-weighted percentiles. Provisional income until v2.</p></footer>
+<footer><p>PENSARes · Continental Europe, 38 countries · data v1.5 · 27/12/2026. V = mean(E, S, 100 − AC); population-weighted percentiles. Provisional income until v2.</p></footer>
 </div>
 <div class="tip" id="tip" hidden></div>
 
