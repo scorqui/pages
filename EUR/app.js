@@ -1,0 +1,296 @@
+(async function(){
+if(!window.d3||!window.topojson){document.getElementById('m01').textContent='No se pudo cargar la librería de gráficos. Recarga la página.';return}
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ok=v=>v!=null&&v!==''&&!isNaN(v);
+const nf=(v,d=1)=>!ok(v)?'—':(+v).toLocaleString('es-ES',{minimumFractionDigits:d,maximumFractionDigits:d});
+const nf0=v=>nf(v,0);
+const sgn=(v,d=1)=>!ok(v)?'—':(v>0?'+':'')+nf(v,d);
+const tip=$('tip');
+function showTip(e,h){tip.innerHTML=h;tip.hidden=false;tip.style.left=Math.max(4,Math.min(e.clientX+14,innerWidth-270))+'px';tip.style.top=Math.min(e.clientY+14,innerHeight-130)+'px'}
+function hideTip(){tip.hidden=true}
+
+/* ---- carga ---- */
+const GET=window.PZ_GET||{json:u=>d3.json(u),csv:u=>d3.csv(u,d3.autoType)};
+let N3T,PAT,N3,PR,TP,CORR,DIC;
+try{[N3T,PAT,N3,PR,TP,CORR,DIC]=await Promise.all([GET.json('data/nuts3.json'),GET.json('data/paises.json'),GET.csv('data/nuts3_datos.csv'),GET.csv('data/paises_resumen.csv'),GET.csv('data/tipologias_perfil.csv'),GET.csv('data/correlaciones_componentes.csv'),GET.csv('data/diccionario.csv')])}
+catch(e){$('m01').textContent='No se pudieron cargar los datos del portal. Recarga la página.';return}
+const rewind=f=>{const g=f.geometry;if(!g)return f;const polys=g.type==='Polygon'?[g.coordinates]:g.type==='MultiPolygon'?g.coordinates:[];
+  polys.forEach(p=>{if(d3.geoArea({type:'Polygon',coordinates:p})>2*Math.PI)p.forEach(r=>r.reverse())});return f};
+const feat=t=>topojson.feature(t,t.objects[Object.keys(t.objects)[0]]).features.map(rewind);
+const N3F=feat(N3T),PAF=feat(PAT);
+const byN=new Map(N3.map(d=>[d.nuts3,d]));N3F.forEach(f=>f.d=byN.get(f.properties.nuts3));
+const NF=N3F.filter(f=>f.d);
+const PA=PR.map(p=>({iso:p.pais,n:p.nombre})).sort((a,b)=>a.n.localeCompare(b.n,'es'));
+const pName=Object.fromEntries(PA.map(p=>[p.iso,p.n]));
+const DESC=Object.fromEntries(DIC.map(d=>[d.variable,d]));
+$('hnPob').textContent=Math.round(d3.sum(PR,p=>p.pob)/1e6).toLocaleString('es-ES')+' M';
+
+/* municipios por país, bajo demanda */
+const LAUC={};
+async function loadPais(iso){if(LAUC[iso])return LAUC[iso];
+  const [t,rows]=await Promise.all([GET.json(`data/lau/${iso}.json`),GET.csv(`data/lau_datos/${iso}.csv`)]);
+  const by=new Map(rows.map(d=>[d.lau_id,d]));const F=feat(t);F.forEach(f=>f.d=by.get(f.properties.lau_id));
+  return LAUC[iso]={F:F.filter(f=>f.d),rows,by}}
+
+let ESC='europa';try{ESC=localStorage.getItem('eur_esc')||'europa'}catch(e){}
+$('escala').value=ESC;
+const col=k=>`${k}_${ESC}`;
+
+/* ---- colores ---- */
+const seq5=['--s0','--s1','--s2','--s3','--s4'].map(v=>`var(${v})`);
+const cssv=v=>getComputedStyle(document.documentElement).getPropertyValue(v.replace(/var\((.*)\)/,'$1')).trim()||'#999';
+const TC={1:'var(--t1)',2:'var(--t2)',3:'var(--t3)',4:'var(--t4)',5:'var(--t5)'};
+const LC={AA:'var(--dvH)',BB:'var(--dvL)',AB:'color-mix(in srgb,var(--dvH) 35%,var(--paper))',BA:'color-mix(in srgb,var(--dvL) 35%,var(--paper))',ns:'var(--na)'};
+const LN={AA:'Alto-alto',BB:'Bajo-bajo',AB:'Alto rodeado de bajos',BA:'Bajo rodeado de altos',ns:'No significativo'};
+const qScale=(vals,inv)=>d3.scaleQuantile().domain(vals.filter(ok)).range(inv?seq5.slice().reverse():seq5);
+const divScale=vals=>{const e=d3.extent(vals.filter(ok));const m=Math.max(Math.abs(e[0]||0),Math.abs(e[1]||0))||1;return d3.scaleQuantize([-m,m],['var(--dvH)','color-mix(in srgb,var(--dvH) 45%,var(--paper))','var(--dvM)','color-mix(in srgb,var(--dvL) 45%,var(--paper))','var(--dvL)'])};
+function rampHTML(sc,fmt,label){const r=sc.range();const dm=sc.domain();
+  return `<span>${esc(label)}</span><span class="sw">${r.map(c=>`<i style="background:${c}"></i>`).join('')}</span><span>${fmt(d3.min(dm))} … ${fmt(d3.max(dm))}</span>`}
+
+/* ---- proyección ---- */
+const mkProj=(feats,W,H)=>d3.geoAzimuthalEqualArea().rotate([-12,-52]).fitExtent([[6,6],[W-6,H-6]],{type:'FeatureCollection',features:feats});
+
+/* ---- mapa SVG (NUTS3 o pocos municipios) ---- */
+function drawMap(el,opt){
+  const box=$(el);box.innerHTML='';
+  const feats=opt.feats||NF;
+  const W=Math.max(320,box.clientWidth||600),H=Math.round(W*(opt.ratio||0.92));
+  const proj=mkProj(opt.fit||feats,W,H),path=d3.geoPath(proj);
+  const svg=d3.select(box).append('svg').attr('viewBox',`0 0 ${W} ${H}`).attr('role','img').attr('aria-label',opt.label||'Mapa');
+  svg.append('g').selectAll('path').data(PAF).join('path').attr('class','ctx').attr('d',path);
+  svg.append('g').selectAll('path').data(feats).join('path').attr('class',f=>'u'+(opt.sel&&opt.sel(f)?' sel':'')).attr('d',path)
+    .attr('fill',f=>opt.fill(f.d)??'var(--na)')
+    .on('mousemove',(e,f)=>showTip(e,`<b>${esc(f.d.nombre)}</b> · ${esc(pName[f.d.pais]||f.d.pais)}<br>${opt.tip(f.d)}`))
+    .on('mouseleave',hideTip).on('click',(e,f)=>{hideTip();opt.click&&opt.click(f.d)});
+  if(opt.bord!==false)svg.append('g').selectAll('path').data(PAF).join('path').attr('class','bord').attr('d',path);
+}
+
+/* ---- mapa canvas (municipios) ---- */
+function drawCanvas(el,opt){
+  const box=$(el);box.innerHTML='';
+  const feats=opt.feats;const W=Math.max(320,box.clientWidth||600),H=Math.round(W*(opt.ratio||0.92));const dpr=Math.min(2,window.devicePixelRatio||1);
+  const cv=document.createElement('canvas');cv.width=W*dpr;cv.height=H*dpr;cv.style.aspectRatio=`${W}/${H}`;cv.setAttribute('role','img');cv.setAttribute('aria-label',opt.label||'Mapa de municipios');box.appendChild(cv);
+  const pk=document.createElement('canvas');pk.width=W;pk.height=H;
+  const proj=mkProj(feats,W,H);const c=cv.getContext('2d');c.scale(dpr,dpr);const p=d3.geoPath(proj,c);
+  const k=pk.getContext('2d',{willReadFrequently:true});const pp=d3.geoPath(proj,k);
+  c.fillStyle=cssv('var(--faint)');c.strokeStyle=cssv('var(--line)');c.lineWidth=.5;
+  PAF.forEach(f=>{c.beginPath();p(f);c.fill();c.stroke()});
+  const cache={};const C=v=>cache[v]||(cache[v]=cssv(v));
+  const many=feats.length>4000;
+  feats.forEach((f,i)=>{const fc=opt.fill(f.d);c.beginPath();p(f);c.fillStyle=fc?(fc.startsWith('var(')||fc.startsWith('color-mix')?resolve(fc):fc):C('var(--na)');c.fill();
+    if(!many){c.strokeStyle=C('var(--paper)');c.lineWidth=.3;c.stroke()}
+    k.beginPath();pp(f);const id=i+1;k.fillStyle=`rgb(${id&255},${(id>>8)&255},${(id>>16)&255})`;k.fill()});
+  c.strokeStyle=C('var(--ink)');c.globalAlpha=.55;c.lineWidth=.7;PAF.forEach(f=>{c.beginPath();p(f);c.stroke()});c.globalAlpha=1;
+  if(opt.sel){feats.filter(opt.sel).forEach(f=>{c.beginPath();p(f);c.strokeStyle=C('var(--fx)');c.lineWidth=2.2;c.stroke()})}
+  const at=e=>{const r=cv.getBoundingClientRect();const x=Math.floor((e.clientX-r.left)/r.width*W),y=Math.floor((e.clientY-r.top)/r.height*H);const d=k.getImageData(x,y,1,1).data;const id=d[0]+(d[1]<<8)+(d[2]<<16);return id?feats[id-1]:null};
+  cv.onmousemove=e=>{const f=at(e);if(f)showTip(e,`<b>${esc(f.d.nombre)}</b> · ${esc(pName[f.d.pais])}<br>${opt.tip(f.d)}`);else hideTip()};
+  cv.onmouseleave=hideTip;cv.onclick=e=>{const f=at(e);hideTip();if(f&&opt.click)opt.click(f.d)};
+}
+const rs=document.createElement('div');rs.style.display='none';document.body.appendChild(rs);
+const rcache={};function resolve(v){if(rcache[v])return rcache[v];rs.style.color=v;return rcache[v]=getComputedStyle(rs).color}
+
+/* ---- hero ---- */
+{const s=d3.select('#heroMap');const pr=d3.geoAzimuthalEqualArea().rotate([-12,-52]).fitExtent([[10,6],[410,434]],{type:'FeatureCollection',features:PAF});const p=d3.geoPath(pr);
+ s.selectAll('path').data(PAF).join('path').attr('class','pais pil').attr('d',p);}
+
+const L01={V:'Índice V',E:'Exposición E',S:'Sensibilidad S',AC:'Capacidad adaptativa AC'};
+const goPais=d=>{showMod('mapa');$('pMapa').value=d.pais;dMapa()};
+
+/* ===== 01 ===== */
+function d01(){const k=$('v01').value,c=col(k),inv=k==='AC';const sc=qScale(N3.map(d=>d[c]),inv);
+  drawMap('m01',{fill:d=>ok(d[c])?sc(d[c]):null,tip:d=>`${L01[k]}: <b>${nf(d[c])}</b>`,label:'Mapa de '+L01[k],click:goPais});
+  $('r01').innerHTML=rampHTML(sc,nf0,L01[k]+(inv?' (oscuro = menos capacidad)':' (oscuro = peor)'));
+  const top=N3.filter(d=>ok(d[c])).sort((a,b)=>inv?a[c]-b[c]:b[c]-a[c]).slice(0,10);
+  $('rd01').innerHTML=`Las diez regiones ${inv?'con menos capacidad':'más altas'} en ${esc(L01[k])} (${ESC==='europa'?'percentil en toda Europa':'percentil dentro de su país'}):`;
+  $('top01').innerHTML=top.map(d=>`<div class="r3"><span>${esc(d.nombre)}</span><span style="color:var(--muted);font-size:12px">${esc(pName[d.pais])}</span><b>${nf0(d[c])}</b></div>`).join('');}
+$('v01').onchange=d01;
+
+/* ===== 02 ===== */
+function d02(){const P=PR.filter(p=>ok(p.V_europa_mediana_pond)).sort((a,b)=>b.V_europa_mediana_pond-a.V_europa_mediana_pond);
+  const x=v=>Math.max(0,Math.min(100,(v-10)/(90-10)*100));
+  $('c02').innerHTML=P.map(p=>`<div class="r3"><span>${esc(p.nombre)}</span><div class="trk"><div class="rng" style="left:${x(p.V_europa_p10)}%;width:${x(p.V_europa_p90)-x(p.V_europa_p10)}%"></div><div class="fut" style="left:${x(p.V_ssp585_2090_europa_mediana_pond)}%"></div><div class="med" style="left:${x(p.V_europa_mediana_pond)}%"></div></div><b>${nf0(p.V_europa_mediana_pond)}</b></div>`).join('')
+   +`<div class="r3"><span></span><div style="display:flex;justify-content:space-between;font-size:11px;color:var(--muted)"><span>10</span><span>50</span><span>90</span></div><span></span></div>`;}
+
+/* ===== 03 ===== */
+const TNn=Object.fromEntries(N3.filter(d=>d.tipologia_id).map(d=>[d.tipologia_id,d.tipologia_nombre]));
+function spear(a,b){const r=v=>{const idx=v.map((x,i)=>[x,i]).sort((p,q)=>p[0]-q[0]);const out=Array(v.length);idx.forEach(([x,i],j)=>out[i]=j);return out};const ra=r(a),rb=r(b);const ma=d3.mean(ra),mb=d3.mean(rb);let s=0,sa=0,sb=0;for(let i=0;i<ra.length;i++){s+=(ra[i]-ma)*(rb[i]-mb);sa+=(ra[i]-ma)**2;sb+=(rb[i]-mb)**2}return s/Math.sqrt(sa*sb)}
+function d03(){const box=$('c03');box.innerHTML='';const W=Math.max(300,box.clientWidth||500),H=Math.round(W*.78),m={l:38,r:10,t:10,b:34};
+  const s=d3.select(box).append('svg').attr('class','ch').attr('viewBox',`0 0 ${W} ${H}`).attr('role','img').attr('aria-label','Dispersión de exposición frente a sensibilidad');
+  const x=d3.scaleLinear([0,100],[m.l,W-m.r]),y=d3.scaleLinear([0,100],[H-m.b,m.t]),r=d3.scaleSqrt([0,d3.max(N3,d=>d.pob_total)],[1.2,9]);
+  s.append('g').attr('class','ax').attr('transform',`translate(0,${H-m.b})`).call(d3.axisBottom(x).ticks(5));
+  s.append('g').attr('class','ax').attr('transform',`translate(${m.l},0)`).call(d3.axisLeft(y).ticks(5));
+  s.append('text').attr('class','sm').attr('x',W-m.r).attr('y',H-4).attr('text-anchor','end').text('Exposición E →');
+  s.append('text').attr('class','sm').attr('x',m.l+4).attr('y',m.t+10).text('↑ Sensibilidad S');
+  const E=col('E'),S=col('S');const D=N3.filter(d=>ok(d[E])&&ok(d[S]));
+  s.append('g').selectAll('circle').data([...D].sort((a,b)=>b.pob_total-a.pob_total)).join('circle').attr('cx',d=>x(d[E])).attr('cy',d=>y(d[S])).attr('r',d=>r(d.pob_total))
+   .attr('fill',d=>TC[d.tipologia_id]||'var(--c0)').attr('fill-opacity',.55)
+   .on('mousemove',(e,d)=>showTip(e,`<b>${esc(d.nombre)}</b> · ${esc(pName[d.pais])}<br>E ${nf0(d[E])} · S ${nf0(d[S])} · AC ${nf0(d[col('AC')])}<br>${esc(d.tipologia_nombre||'')}`)).on('mouseleave',hideTip).on('click',(e,d)=>goPais(d));
+  const rho=spear(D.map(d=>d[E]),D.map(d=>d[S]));
+  $('t03').textContent=`La exposición apenas se relaciona con la sensibilidad (ρ = ${nf(rho,2)} entre regiones)`;
+  $('rd03').innerHTML=Object.entries(TNn).sort().map(([k,n])=>`<span style="white-space:nowrap"><i style="display:inline-block;width:10px;height:10px;border-radius:50%;background:${TC[k]};margin-right:5px"></i>${esc(n)}</span>`).join(' &nbsp; ');}
+
+/* ===== 04 ===== */
+function d04(){const C=CORR.filter(c=>c.ambito===ESC);
+  const g=(grp,a,b)=>{const r=C.find(c=>c.grupo===grp&&((c.a===a&&c.b===b)||(c.a===b&&c.b===a)));return r?r.spearman:null};
+  const rows=[['todos','Todos']].concat(PA.map(p=>[p.iso,p.n]));
+  const cell=v=>`<td style="color:${v==null?'var(--muted)':Math.abs(v)>=.7?'var(--dvH)':'var(--ink)'};font-weight:${v!=null&&Math.abs(v)>=.7?650:400}">${v==null?'—':nf(v,2)}</td>`;
+  $('c04').innerHTML=`<thead><tr><th>País</th><th>E–S</th><th>E–AC</th><th>S–AC</th></tr></thead><tbody>${rows.map(([k,n])=>`<tr style="cursor:default"><td>${esc(n)}</td>${cell(g(k,'E','S'))}${cell(g(k,'E','AC'))}${cell(g(k,'S','AC'))}</tr>`).join('')}</tbody>`;
+  const ea=g('todos','E','AC');$('t04').textContent=`Más calor, menos capacidad adaptativa: ρ(E, AC) = ${nf(ea,2)} ${ESC==='europa'?'en toda Europa':'dentro de los países'}`;}
+
+/* ===== 05 ===== */
+function d05(){drawMap('m05',{fill:d=>TC[d.tipologia_id],tip:d=>esc(d.tipologia_nombre||'—'),label:'Mapa de tipologías',click:goPais});
+  const G=d3.rollups(N3.filter(d=>d.tipologia_id),v=>({n:v.length,pob:d3.sum(v,d=>d.pob_total),E:d3.mean(v,d=>d.E_europa),S:d3.mean(v,d=>d.S_europa),AC:d3.mean(v,d=>d.AC_europa),V:d3.mean(v,d=>d.V_europa),nom:v[0].tipologia_nombre,
+    paises:d3.rollups(v,w=>d3.sum(w,d=>d.pob_total),d=>d.pais).sort((a,b)=>b[1]-a[1]).slice(0,4).map(a=>pName[a[0]]).join(', ')}),d=>d.tipologia_id).sort((a,b)=>b[1].V-a[1].V);
+  $('c05').innerHTML=G.map(([id,t])=>`<div class="tipo" style="border-left:5px solid ${TC[id]}"><h4>${esc(t.nom)}</h4>
+   <div style="font-size:13px;color:var(--muted)">${nf0(t.n)} regiones · ${nf(t.pob/1e6,1)} M hab.</div>
+   <div class="comp" style="margin-top:8px"><div><span>E</span><b>${nf0(t.E)}</b></div><div><span>S</span><b>${nf0(t.S)}</b></div><div><span>AC</span><b>${nf0(t.AC)}</b></div></div>
+   <div style="font-size:12.5px;margin-top:6px">V medio ${nf0(t.V)} · ${esc(t.paises)}</div></div>`).join('');
+  const top=G[0][1];$('t05').textContent=`«${top.nom}»: ${nf(top.pob/1e6,0)} millones de personas en las regiones con más calor y menos capacidad`;}
+
+/* ===== 06 ===== */
+function d06(){drawMap('m06',{fill:d=>LC[d.lisa_cluster]||LC.ns,tip:d=>`${esc(LN[d.lisa_cluster]||'—')} (p = ${nf(d.lisa_p,2)})`,label:'Mapa LISA',click:goPais});
+  $('r06').innerHTML=['AA','BB','ns'].map(k=>`<span><i style="display:inline-block;width:11px;height:11px;border-radius:2px;background:${LC[k]};margin-right:5px;vertical-align:-1px"></i>${LN[k]}</span>`).join(' ');
+  const P=PR.filter(p=>p.n_lisa_AA>0).sort((a,b)=>b.n_lisa_AA-a.n_lisa_AA),mx=d3.max(P,p=>p.n_lisa_AA);
+  $('c06').innerHTML='<p class="q" style="margin-top:8px"><em>Municipios alto-alto por país</em></p>'+P.map(p=>`<div class="r3"><span>${esc(p.nombre)}</span><div><div class="bar" style="width:${p.n_lisa_AA/mx*100}%"></div></div><b>${nf0(p.n_lisa_AA)}</b></div>`).join('');
+  const naa=N3.filter(d=>d.lisa_cluster==='AA').length;$('t06').textContent=`${naa} regiones forman conglomerados alto-alto, del sur de la península Ibérica a Grecia y el bajo Danubio`;}
+
+/* ===== 07 ===== */
+const L07={tx35:['Días con Tmax > 35 °C','días',0],tx30:['Días con Tmax > 30 °C','días',0],tn20:['Noches con Tmin > 20 °C','noches',0],tasmax_mean:['Tmax media anual','°C',1],prtot:['Lluvia anual','mm',0]};
+const wmed=(arr,f,w=d=>d.pob_total)=>{const a=arr.filter(d=>ok(f(d))&&ok(w(d))).sort((x,y)=>f(x)-f(y));const t=d3.sum(a,w);let c=0;for(const d of a){c+=w(d);if(c>=t/2)return f(d)}return null};
+function d07(){const k=$('v07').value,s=$('s07').value,c=`nex_d_${s}_${k}`,[lab,u,dd]=L07[k];
+  const vals=N3.map(d=>d[c]);const sc=k==='prtot'?divScale(vals):qScale(vals);
+  drawMap('m07',{fill:d=>ok(d[c])?sc(d[c]):null,tip:d=>`${esc(lab)}: hoy <b>${nf(d['nex_hist_'+k],dd)}</b>, cambio <b>${sgn(d[c],dd)}</b> ${u}`,label:'Mapa de cambio climático',click:goPais});
+  const ext=d3.extent(vals.filter(ok));
+  $('r07').innerHTML=`<span>Cambio en ${esc(lab.charAt(0).toLowerCase()+lab.slice(1))}</span><span class="sw">${sc.range().map(x=>`<i style="background:${x}"></i>`).join('')}</span><span>${sgn(ext[0],dd)} … ${sgn(ext[1],dd)} ${u}</span>`;
+  const P=PA.map(p=>({n:p.n,v:wmed(N3.filter(d=>d.pais===p.iso),d=>d[c])})).filter(p=>ok(p.v)).sort((a,b)=>b.v-a.v),mx=d3.max(P,p=>Math.abs(p.v))||1;
+  $('c07').innerHTML=P.map(p=>`<div class="r3"><span>${esc(p.n)}</span><div><div style="height:14px;border-radius:3px;width:${Math.abs(p.v)/mx*100}%;background:${p.v<0?'var(--dvL)':'var(--accent)'}"></div></div><b>${sgn(p.v,dd)}</b></div>`).join('');
+  const sl=$('s07').selectedOptions[0].textContent;
+  $('t07').textContent=`Con ${sl}, ${P[0].n} y ${P[1].n} son los que más cambian en ${lab.charAt(0).toLowerCase()+lab.slice(1)} (${sgn(P[0].v,dd)} y ${sgn(P[1].v,dd)} ${u})`;}
+$('v07').onchange=d07;$('s07').onchange=d07;
+
+/* ===== 08 ===== */
+function d08(){const S=[['V_europa_mediana_pond','Hoy'],['V_ssp245_2050_europa_mediana_pond','SSP2-4.5 2050'],['V_ssp245_2090_europa_mediana_pond','SSP2-4.5 2090'],['V_ssp585_2050_europa_mediana_pond','SSP5-8.5 2050'],['V_ssp585_2090_europa_mediana_pond','SSP5-8.5 2090']];
+  const P=PR.filter(p=>ok(p.V_europa_mediana_pond)).sort((a,b)=>b.V_ssp585_2090_europa_mediana_pond-a.V_ssp585_2090_europa_mediana_pond);
+  $('c08').innerHTML=`<thead><tr><th>País</th>${S.map(s=>`<th>${s[1]}</th>`).join('')}<th>Cambio máx.</th></tr></thead><tbody>${P.map(p=>`<tr style="cursor:default"><td>${esc(p.nombre)}</td>${S.map(s=>`<td>${nf0(p[s[0]])}</td>`).join('')}<td><b>${sgn(p.V_ssp585_2090_europa_mediana_pond-p.V_europa_mediana_pond,1)}</b></td></tr>`).join('')}</tbody>`;
+  const dv=P.map(p=>({n:p.nombre,v:p.V_ssp585_2090_europa_mediana_pond-p.V_europa_mediana_pond})).sort((a,b)=>b.v-a.v);
+  const hi=P.filter(p=>p.V_europa_mediana_pond>=65).map(p=>({n:p.nombre,v:p.V_ssp585_2090_europa_mediana_pond-p.V_europa_mediana_pond})).sort((a,b)=>a.v-b.v).slice(0,2);
+  $('t08').textContent=`Con SSP5-8.5 en 2090 el índice sube más en ${dv[0].n}, ${dv[1].n} y ${dv[2].n} (unos +${nf0(dv[2].v)} puntos); en el sureste, que ya parte de calor alto, sube poco (${hi.map(h=>h.n+' '+sgn(h.v,1)).join(', ')})`;}
+
+/* ===== 09 ===== */
+function d09(){const P=PR.filter(p=>ok(p.mc_prob_media_seguir_quintil)).sort((a,b)=>b.mc_prob_media_seguir_quintil-a.mc_prob_media_seguir_quintil);
+  $('c09').innerHTML=P.map(m=>`<div class="r3"><span>${esc(m.nombre)}</span><div><div class="bar" style="width:${m.mc_prob_media_seguir_quintil*100}%"></div></div><b>${nf(m.mc_prob_media_seguir_quintil,2)}</b></div>`).join('');
+  const med=d3.median(P,p=>p.mc_prob_media_seguir_quintil);$('t09').textContent=`Los municipios del quintil superior lo siguen siendo en el ${nf0(med*100)} % de los sorteos (mediana de los países)`;}
+
+/* ===== 11 ===== */
+function d11(){const k=$('v11').value;const f=fillFor(k,N3);
+  drawMap('m11',{fill:f.fill,tip:d=>`${esc(d.nombre)}<br>${f.tip(d)}`,label:'Mapa de '+IL[k][1],click:goPais});$('r11').innerHTML=f.ramp;
+  const B=d3.rollups(N3.filter(d=>ok(d.refugio_pob_sin_ninguno)),v=>d3.sum(v,d=>d.refugio_pob_sin_ninguno),d=>d.pais).map(([p,v])=>({n:pName[p]||p,v})).sort((a,b)=>b.v-a.v).slice(0,15);const mx=B.length?B[0].v:1;
+  $('c11').innerHTML='<p class="q"><em>Personas sin ningún refugio cerca, en millones (municipios con zona urbana)</em></p>'+B.map(m=>`<div class="r3"><span>${esc(m.n)}</span><div><div class="bar" style="width:${m.v/mx*100}%"></div></div><b>${nf(m.v/1e6,1)}</b></div>`).join('');}
+$('v11').onchange=d11;
+
+/* ===== Mapa ===== */
+const IND=[['V','Índice V',1],['E','Exposición E',1],['S','Sensibilidad S',1],['AC','Capacidad adaptativa AC',1,1],
+ ['V_ssp245_2050','V con SSP2-4.5 · 2050',1],['V_ssp245_2090','V con SSP2-4.5 · 2090',1],['V_ssp585_2050','V con SSP5-8.5 · 2050',1],['V_ssp585_2090','V con SSP5-8.5 · 2090',1],
+ ['tipologia','Tipología (k-means)'],['lisa','Conglomerados LISA'],
+ ['pct_65mas','% de 65 y más'],['pct_menores15','% menores de 15'],['pct_nacidos_fuera','% nacidos en otro país'],['censo_n2_pct_65mas_viven_solos','% de mayores que viven solos (NUTS2)'],['censo_pct_viviendas_antes_1981','% viviendas anteriores a 1981 (NUTS3)'],['renta_indice_europa','Renta (índice, provisional)',0,1],
+ ['densidad_hab_km2','Densidad (hab/km²)'],['min_hospital','Minutos al hospital'],['pct_pob_mas30min','% población a más de 30 min del hospital'],
+ ['dias_tx35','Días > 35 °C (E-OBS 1991–2020)'],['dias_tx30','Días > 30 °C (E-OBS 1991–2020)'],['noches_tn20','Noches > 20 °C (E-OBS 1991–2020)'],['tx_verano_media','Tmax media de verano (E-OBS)'],
+ ['nex_d_ssp585_2090_tx35','Cambio días > 35 °C, SSP5-8.5 2090'],['nex_d_ssp585_2090_tn20','Cambio noches > 20 °C, SSP5-8.5 2090'],
+ ['fluvial_rp100_pct_pob','% población en zona inundable (100 años)'],['costera_rp50_pct_pob','% población en zona de inundación costera (50 años)'],['quemado_2016_2025_pct_area','% de superficie quemada 2016–2025'],
+ ['sellado_pct_donde_vive_pob','% suelo sellado donde vive la población'],['arbolado_pct_donde_vive_pob','% arbolado donde vive la población',0,1],
+ ['pm25','PM2.5 (µg/m³, CAMS 2020–2023)'],['no2','NO2 (µg/m³)'],['o3_md8','O3, máx. 8 h (µg/m³)'],
+ ['eu_n2_tasa_empleo_20_64','Tasa de empleo 20–64 (NUTS2)',0,1],['eu_n2_tasa_paro_15_74','Tasa de paro (NUTS2)'],['eu_pib_hab_PPS_EU27_2020_HAB','PIB por habitante (PPS, NUTS3)',0,1],
+ ['suhi_noche','Isla de calor de noche, verano (°C, suelo)'],['suhi_dia','Isla de calor de día, verano (°C, suelo)'],
+ ['prioridad_refugio_suhi','Prioridad de refugios: solo isla de calor',2],['prioridad_refugio_vuln','Prioridad de refugios: con vulnerabilidad',2],['cambio_rango','Cambio de prioridad al añadir la vulnerabilidad',2],
+ ['refugio_pct_pob_alguno','% población con algún refugio cerca',0,1],['refugio_pob_sin_ninguno','Personas sin ningún refugio cerca'],
+ ['sombra_total_pct','% suelo urbano en sombra',0,1],['sombra_arboles_pct','% suelo urbano en sombra de árboles',0,1],
+ ['utci_dias_mas32','Días con estrés térmico fuerte (UTCI > 32 °C)'],['utci_noches_mas26','Noches con UTCI > 26 °C'],
+ ['lst_dia_verano','Temperatura del suelo, día de verano (°C)'],['lst_noche_verano','Temperatura del suelo, noche de verano (°C)'],['ndvi_verano','Verdor de verano (NDVI)',0,1],
+ ['seq_cdi_aviso_alerta_2012_2025_pct','% del tiempo en aviso o alerta de sequía, 2012–2025'],
+ ['ghsl_altura_media_m','Altura media de los edificios (m)'],['edif_pct_antes_1981','% edificios anteriores a 1981'],
+ ['mun_exc_verano_2022_pct','Exceso de muertes, verano 2022 (%, municipio; IT y FR)'],['reg_exc_verano_2022_pct','Exceso de muertes, verano 2022 (%, región)'],
+ ['cui_ess11_cuida_pct','Cuida a alguien (%, ESS 2023/24, región)'],['cui_eige22_cuida_pct','Cuida a alguien (%, EIGE 2022, región)'],
+ ['cli_ess8_preocupa_energia_cara_pct','Le preocupa que la energía sea cara (%, ESS 2016/17, región)'],['cli_ess11_preocupa_clima_pct','Muy preocupado por el clima (%, ESS 2023/24, región)'],
+ ['ine_ecv2025_dificultad_fin_de_mes_pct','Dificultad para llegar a fin de mes (%, INE 2025, comunidad)'],['ine_ecv2025_sin_gastos_imprevistos_pct','No puede afrontar un gasto imprevisto (%, INE 2025, comunidad)'],['ine_eese2020_cuida_pct','Cuida a un mayor o enfermo (%, INE 2020, comunidad)']];
+const IL=Object.fromEntries(IND.map(i=>[i[0],i]));
+$('vMapa').innerHTML=IND.map(i=>`<option value="${i[0]}">${esc(i[1])}</option>`).join('');
+const opts=PA.map(p=>`<option value="${p.iso}">${esc(p.n)}</option>`).join('');
+$('pMapa').insertAdjacentHTML('beforeend',opts);$('pFicha').innerHTML=opts;$('pDatos').insertAdjacentHTML('beforeend',PA.map(p=>`<option value="${p.iso}">Municipios de ${esc(p.n)}</option>`).join(''));
+$('pFicha').value='ES';
+function fillFor(k,rows){const [key,lab,isPct,inv]=IL[k];
+  if(k==='tipologia')return{fill:d=>TC[d.tipologia_id],tip:d=>esc(d.tipologia_nombre||TPn[d.tipologia_id]||'—'),ramp:Object.entries(TC).map(([i,c])=>`<span><i style="display:inline-block;width:11px;height:11px;border-radius:50%;background:${c};margin-right:5px"></i>${esc(rows===N3?(TNn[i]||''):(TPn[i]||''))}</span>`).filter(s=>!s.endsWith('</i></span>')).join(' '),c:null};
+  if(k==='lisa')return{fill:d=>LC[d.lisa_cluster]||LC.ns,tip:d=>esc(LN[d.lisa_cluster]||'—'),ramp:['AA','BB','ns'].map(x=>`<span><i style="display:inline-block;width:11px;height:11px;border-radius:2px;background:${LC[x]};margin-right:5px"></i>${LN[x]}</span>`).join(' '),c:null};
+  const c=isPct===2?(ESC==='pais'?key+'_pais':key):isPct?col(key):key;
+  if(key==='cambio_rango'){const dsc=divScale(rows.map(d=>d[c]));return{c,inv:0,fill:d=>ok(d[c])?dsc(-d[c]):null,tip:d=>`${esc(lab)}: <b>${sgn(d[c],0)}</b>`,ramp:`<span>${esc(lab)}</span><span class="sw">${dsc.range().slice().reverse().map(x=>`<i style="background:${x}"></i>`).join('')}</span><span>baja … sube</span>`}}
+  const sc=qScale(rows.map(d=>d[c]),inv);
+  return{c,inv,fill:d=>ok(d[c])?sc(d[c]):null,tip:d=>`${esc(lab)}: <b>${nf(d[c])}</b>`,ramp:rampHTML(sc,v=>nf(v,isPct?0:1),lab+(inv?' (oscuro = peor)':''))}}
+const TPn=Object.fromEntries(TP.map(t=>[t.tipologia_id,t.tipologia_nombre]));
+let mapTok=0;
+async function dMapa(){const k=$('vMapa').value,iso=$('pMapa').value,tok=++mapTok;
+  if(!iso){const f=fillFor(k,N3);drawMap('mMapa',{fill:f.fill,tip:f.tip,label:'Mapa NUTS3',click:goPais});$('rMapa').innerHTML=f.ramp;
+    $('rdMapa').textContent='1.428 regiones NUTS3. Elige un país en «Ámbito» para ver sus municipios.';topList(N3,f,null);return}
+  $('mMapa').innerHTML='<p class="loading">Cargando municipios…</p>';
+  const P=await loadPais(iso);if(tok!==mapTok)return;
+  const f=fillFor(k,P.rows);drawCanvas('mMapa',{feats:P.F,fill:f.fill,tip:f.tip,click:d=>openFicha(d.pais,d.lau_id),label:'Municipios de '+pName[iso]});
+  $('rMapa').innerHTML=f.ramp;$('rdMapa').textContent=`${P.rows.length.toLocaleString('es-ES')} municipios de ${pName[iso]}. Pulsa uno para abrir su ficha.`;topList(P.rows,f,iso)}
+function topList(rows,f,iso){if(!f.c){$('topMapa').innerHTML='';return}
+  const top=rows.filter(d=>ok(d[f.c])).sort((a,b)=>f.inv?a[f.c]-b[f.c]:b[f.c]-a[f.c]).slice(0,10);
+  $('topMapa').innerHTML=`<p class="q"><em>Los diez ${f.inv?'más bajos':'más altos'}</em></p>`+top.map(d=>`<div class="r3" ${iso?`style="cursor:pointer" data-l="${esc(d.lau_id)}"`:''}><span>${esc(d.nombre)}</span><span style="color:var(--muted);font-size:12px">${esc(pName[d.pais])}</span><b>${nf(d[f.c],IL[$('vMapa').value][2]?0:1)}</b></div>`).join('');
+  $('topMapa').querySelectorAll('[data-l]').forEach(n=>n.onclick=()=>openFicha(iso,n.dataset.l))}
+$('vMapa').onchange=dMapa;$('pMapa').onchange=dMapa;
+
+/* ===== Ficha ===== */
+let FSEL=null;
+async function openFicha(iso,id){showMod('ficha');$('pFicha').value=iso;const P=await loadPais(iso);const d=P.by.get(id);if(!d)return;FSEL=d;$('qFicha').value=d.nombre;$('sFicha').innerHTML='';renderFicha(P,d)}
+const KV=[['Población',['pob_total','densidad_hab_km2']],['Sensibilidad',['pct_65mas','pct_menores15','pct_nacidos_fuera','censo_n2_pct_65mas_viven_solos','censo_pct_viviendas_antes_1981','renta_indice_europa']],
+ ['Clima observado y futuro',['dias_tx35','dias_tx30','noches_tn20','tx_verano_media','nex_d_ssp585_2090_tx35','nex_d_ssp585_2090_tn20']],['Riesgos y entorno',['fluvial_rp100_pct_pob','costera_rp50_pct_pob','quemado_2016_2025_pct_area','sellado_pct_donde_vive_pob','arbolado_pct_donde_vive_pob','pm25','no2','o3_md8']],
+ ['Capacidad adaptativa',['min_hospital','pct_pob_mas30min','eu_n2_tasa_empleo_20_64','eu_n2_tasa_paro_15_74','eu_pib_hab_PPS_EU27_2020_HAB']],
+ ['Calor urbano, sombra y refugios',['suhi_noche','suhi_dia','sombra_total_pct','sombra_arboles_pct','prioridad_refugio_suhi','prioridad_refugio_vuln','cambio_rango','refugio_pct_pob_alguno','refugio_pob_sin_ninguno']],
+ ['Estrés térmico, suelo y sequía',['utci_dias_mas32','utci_noches_mas26','lst_dia_verano','lst_noche_verano','ndvi_verano','seq_cdi_aviso_alerta_2012_2025_pct','ghsl_altura_media_m','edif_pct_antes_1981']],
+ ['Salud y encuestas (valor de toda la región)',['mun_exc_verano_2022_pct','reg_exc_verano_2022_pct','cui_ess11_cuida_pct','cui_eige22_cuida_pct','cli_ess8_preocupa_energia_cara_pct','cli_ess11_preocupa_clima_pct','ine_ecv2025_dificultad_fin_de_mes_pct','ine_ecv2025_sin_gastos_imprevistos_pct','ine_eese2020_cuida_pct']]];
+const LBL=k=>(IL[k]&&IL[k][1])||({pob_total:'Habitantes'})[k]||(DESC[k]&&DESC[k].descripcion)||k;
+function renderFicha(P,d){
+  $('fNom').textContent=d.nombre;
+  $('fSub').innerHTML=`${esc(pName[d.pais])} · NUTS3 ${esc((byN.get(d.nuts3)||{}).nombre||d.nuts3)} · ${esc(d.lau_id)}<br>${esc(TPn[d.tipologia_id]||'')}${d.lisa_cluster&&d.lisa_cluster!=='ns'?' · LISA '+esc(LN[d.lisa_cluster]):''} · ${esc(d.calidad_S||'')} · renta: ${esc(d.calidad_renta||'—')}`;
+  $('fComp').innerHTML=['V','E','S','AC'].map(k=>`<div><span>${L01[k]} (${ESC==='europa'?'Europa':'país'})</span><b>${nf0(d[col(k)])}</b></div>`).join('')+`<div><span>V SSP5-8.5 2090</span><b>${nf0(d[col('V_ssp585_2090')])}</b></div><div><span>Prob. quintil sup. (Monte Carlo)</span><b>${nf(d['mc_prob_quintil_sup_'+ESC],2)}</b></div>`;
+  $('fKv').innerHTML=`<span></span><i>municipio</i><i>mediana país</i>`+KV.map(([h,ks])=>`<h5>${esc(h)}</h5>`+ks.map(k=>`<span>${esc(LBL(k))}</span><b>${nf(d[k],['pob_total','refugio_pob_sin_ninguno'].includes(k)?0:1)}</b><i>${nf(d3.median(P.rows,r=>r[k]),['pob_total','refugio_pob_sin_ninguno'].includes(k)?0:1)}</i>`).join('')).join('');
+  const reg=P.F.filter(f=>f.d.nuts3===d.nuts3);const c=col('V');const sc=qScale(P.rows.map(r=>r[c]));
+  drawMap('mFicha',{feats:reg,fit:reg,fill:r=>ok(r[c])?sc(r[c]):null,tip:r=>`V: <b>${nf0(r[c])}</b>`,sel:f=>f.d.lau_id===d.lau_id,click:r=>openFicha(r.pais,r.lau_id),ratio:.8,bord:false,label:'Municipios de la misma región NUTS3'});}
+let FP=null;
+async function fichaPais(){const iso=$('pFicha').value;$('sFicha').innerHTML='<p class="loading">Cargando municipios…</p>';FP=await loadPais(iso);$('sFicha').innerHTML='';$('qFicha').value='';
+  const top=[...FP.rows].filter(r=>ok(r[col('V')])).sort((a,b)=>b.pob_total-a.pob_total)[0];if(top)openFicha(iso,top.lau_id)}
+$('pFicha').onchange=fichaPais;
+const norm=s=>String(s).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+$('qFicha').oninput=async()=>{const q=norm($('qFicha').value.trim());if(q.length<2){$('sFicha').innerHTML='';return}
+  const P=await loadPais($('pFicha').value);const m=P.rows.filter(r=>norm(r.nombre).includes(q)||norm(r.lau_id).includes(q)).sort((a,b)=>b.pob_total-a.pob_total).slice(0,30);
+  $('sFicha').innerHTML=m.map(r=>`<button type="button" data-l="${esc(r.lau_id)}">${esc(r.nombre)} <span style="color:var(--muted)">· ${esc((byN.get(r.nuts3)||{}).nombre||'')} · ${nf0(r.pob_total)} hab.</span></button>`).join('')||'<p class="loading">Sin resultados</p>';
+  $('sFicha').querySelectorAll('[data-l]').forEach(b=>b.onclick=()=>openFicha($('pFicha').value,b.dataset.l))};
+
+/* ===== Datos ===== */
+let TSORT={k:'V',d:-1};
+async function dDatos(){const iso=$('pDatos').value;const rows=iso?(await loadPais(iso)).rows:N3;const q=norm($('qDatos').value.trim());
+  const C=[['nombre','Nombre'],[iso?'nuts3':'pais','País'],['pob_total','Habitantes'],['V','V'],['E','E'],['S','S'],['AC','AC'],['V_ssp585_2090','V 2090 (SSP5-8.5)'],['pct_65mas','% 65+'],['min_hospital','Min. hospital'],['dias_tx35','Días > 35 °C'],['suhi_noche','Isla de calor noche (°C)'],['prioridad_refugio_vuln','Prioridad refugios']];
+  const key=k=>['V','E','S','AC','V_ssp585_2090'].includes(k)?col(k):k;
+  let R=rows.filter(r=>!q||norm(r.nombre).includes(q)||norm(r.lau_id||r.nuts3).includes(q));
+  const sk=key(TSORT.k);R=R.sort((a,b)=>{const x=a[sk],y=b[sk];if(!ok(x)&&!ok(y))return String(x??'').localeCompare(String(y??''))*TSORT.d;if(!ok(x))return 1;if(!ok(y))return -1;return (x-y)*TSORT.d});
+  $('nDatos').textContent=`${R.length.toLocaleString('es-ES')} filas`;
+  $('tDatos').innerHTML=`<thead><tr>${C.map(([k,l])=>`<th data-k="${k}" style="cursor:pointer">${esc(l)}${TSORT.k===k?(TSORT.d<0?' ↓':' ↑'):''}</th>`).join('')}</tr></thead><tbody>${R.slice(0,400).map(r=>`<tr ${iso?`data-l="${esc(r.lau_id)}" style="cursor:pointer"`:''}>${C.map(([k])=>`<td>${k==='nombre'?esc(r.nombre):k==='pais'?esc(pName[r.pais]):k==='nuts3'?esc((byN.get(r.nuts3)||{}).nombre||r.nuts3):nf(r[key(k)],['pob_total'].includes(k)||['V','E','S','AC','V_ssp585_2090'].includes(k)?0:1)}</td>`).join('')}</tr>`).join('')}</tbody>`;
+  $('tDatos').querySelectorAll('th').forEach(th=>th.onclick=()=>{const k=th.dataset.k;TSORT=TSORT.k===k?{k,d:-TSORT.d}:{k,d:k==='nombre'?1:-1};dDatos()});
+  $('tDatos').querySelectorAll('[data-l]').forEach(tr=>tr.onclick=()=>openFicha(iso,tr.dataset.l));}
+$('pDatos').onchange=dDatos;$('qDatos').oninput=dDatos;
+
+/* ===== módulos ===== */
+const MODS=['laminas','mapa','ficha','datos','metodo'];const DONE={};
+function showMod(m){MODS.forEach(x=>{$('mod-'+x).hidden=x!==m;document.querySelector(`[data-mod="${x}"]`).setAttribute('aria-selected',x===m)});$('subnav').style.display=m==='laminas'?'':'none';
+  if(!DONE[m]){DONE[m]=1;if(m==='mapa')dMapa();if(m==='ficha'&&!FSEL)fichaPais();if(m==='datos')dDatos()}}
+document.querySelectorAll('[data-mod]').forEach(b=>b.onclick=()=>showMod(b.dataset.mod));
+function all(){d01();d02();d03();d04();d05();d06();d07();d08();d09();d11();
+  if(!$('mod-mapa').hidden)dMapa();if(FSEL&&LAUC[FSEL.pais])renderFicha(LAUC[FSEL.pais],FSEL);if(!$('mod-datos').hidden)dDatos()}
+$('escala').onchange=()=>{ESC=$('escala').value;try{localStorage.setItem('eur_esc',ESC)}catch(e){}all()};
+{const b=$('themeBtn');const set=t=>{document.documentElement.dataset.theme=t;b.textContent=t==='dark'?'Tema claro':'Tema oscuro';for(const k in rcache)delete rcache[k]};
+ let t=null;try{t=localStorage.getItem('eur_theme')}catch(e){}if(t)set(t);
+ b.onclick=()=>{const n=(document.documentElement.dataset.theme||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'))==='dark'?'light':'dark';set(n);try{localStorage.setItem('eur_theme',n)}catch(e){}all()}}
+let rt;addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(all,250)});
+all();
+})();

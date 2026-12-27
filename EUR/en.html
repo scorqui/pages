@@ -1,0 +1,445 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Europe vulnerable to heat · PENSARes</title>
+<meta name="claude:search" content="Interactive portal of a heat vulnerability index for 98,123 municipalities and 1,428 NUTS3 regions in 38 European countries. Plates with choropleth maps, country ranges, typologies, LISA clusters, 2050 and 2090 climate scenarios and a mortality check; municipal map, profiles and data table. A PENSARes-style climate and social vulnerability atlas.">
+<style>
+
+/* Layout: portal de módulos PENSARes — barra común, cabecera, pestañas de módulo fijas; Láminas | Mesa de análisis (arrastre) | Ficha | Método */
+/* Línea PENSARes (suite v12): crema, tinta azul marino, azul #1740B0, sol #F2A541; color propio del portal insular: azul atlántico #00809D */
+:root{
+  --bg:#F6F4EF; --paper:#FFFFFF; --ink:#0E1E4A; --muted:#4A5575; --line:#E4DFD4; --faint:#F1EEE7;
+  --accent:#00809D; --accent-ink:#FFFFFF; --sun:#F2A541;
+  --c1:#1740B0; --c2:#0F7B6C; --c3:#7A4FB0; --c4:#8A6A1F; --c0:#8A90A6;
+  --hl:#0E1E4A; --fx:#A11D3A;
+  --s0:#E3F0F3; --s1:#A9D3DC; --s2:#5FAEC0; --s3:#1F8099; --s4:#0B4F63;
+  --dvL:#1740B0; --dvM:#ECE8E0; --dvH:#B34B27; --na:#D9D4C8;
+  --display:"Iowan Old Style","Palatino Linotype",Palatino,"Book Antiqua",Georgia,serif;
+  --body:-apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,"Helvetica Neue",Arial,sans-serif;
+  --mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+  --shadow:0 1px 2px rgba(14,30,74,.05),0 4px 18px rgba(14,30,74,.06);
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0C0F18; --paper:#141A2A; --ink:#ECE8DE; --muted:#AEB3C4; --line:#2A3250; --faint:#1A2035;
+  --accent:#4FC3DE; --accent-ink:#0C0F18;
+  --c1:#7FA2FF; --c2:#5CC8B4; --c3:#B68BEA; --c4:#D9B45A; --c0:#8A90A6; --hl:#F4F1EA; --fx:#F27A93;
+  --s0:#16303A; --s1:#1F4F5E; --s2:#2F7F93; --s3:#5CB4CA; --s4:#A8E1EE;
+  --dvL:#7FA2FF; --dvM:#2A3250; --dvH:#E88A63; --na:#2E3446; --shadow:0 1px 2px rgba(0,0,0,.3); color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0C0F18; --paper:#141A2A; --ink:#ECE8DE; --muted:#AEB3C4; --line:#2A3250; --faint:#1A2035;
+  --accent:#4FC3DE; --accent-ink:#0C0F18;
+  --c1:#7FA2FF; --c2:#5CC8B4; --c3:#B68BEA; --c4:#D9B45A; --c0:#8A90A6; --hl:#F4F1EA; --fx:#F27A93;
+  --s0:#16303A; --s1:#1F4F5E; --s2:#2F7F93; --s3:#5CB4CA; --s4:#A8E1EE;
+  --dvL:#7FA2FF; --dvM:#2A3250; --dvH:#E88A63; --na:#2E3446; --shadow:0 1px 2px rgba(0,0,0,.3); color-scheme:dark}
+*{box-sizing:border-box}
+html{scroll-padding-top:70px}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--body);font-size:15px;line-height:1.55}
+.wrap{max-width:1160px;margin:0 auto;padding-block:28px 56px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:grid;gap:28px}
+header{display:grid;gap:12px;max-width:80ch}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+h1{font-family:var(--display);font-weight:700;font-size:clamp(30px,5vw,46px);line-height:1.05;margin:0;text-wrap:balance}
+h2{font-family:var(--display);font-weight:500;font-size:21px;line-height:1.2;margin:0;text-wrap:balance}
+h3.sec{font-family:var(--display);font-weight:700;font-size:26px;margin:0 0 4px}
+p{margin:0}
+.lede{color:var(--muted)}
+.note{font-size:13.5px;border-left:3px solid var(--c4);padding:6px 12px;background:var(--paper);color:var(--ink)}
+.bar{position:sticky;top:0;z-index:15;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(6px);border-bottom:1px solid var(--line)}
+.bar .in{max-width:1160px;margin:0 auto;padding:8px max(16px,env(safe-area-inset-left,0px));display:flex;gap:8px 14px;align-items:center;flex-wrap:wrap}
+.bar label{font-size:13px;color:var(--muted);display:flex;gap:6px;align-items:center}
+select{font:inherit;font-size:13px;padding:4px 8px;border:1px solid var(--line);border-radius:6px;background:var(--paper);color:var(--ink);max-width:100%}
+nav.chips{display:flex;gap:4px;flex-wrap:wrap}
+nav.chips a{font-size:12.5px;color:var(--ink);text-decoration:none;padding:3px 9px;border:1px solid var(--line);border-radius:999px;background:var(--paper)}
+nav.chips a:hover{border-color:var(--muted)}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:12.5px;color:var(--muted)}
+.legend i{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:6px;vertical-align:-1px}
+.legend i.hl{background:var(--paper);border:2.5px solid var(--hl)}
+.legend i.fx{background:var(--fx)}
+.legend i.ht{border-radius:2px;background:repeating-linear-gradient(45deg,var(--muted) 0 1.5px,transparent 1.5px 4px);border:1px solid var(--muted)}
+section.s{display:grid;gap:14px}
+.sechead{display:grid;gap:4px;max-width:80ch}
+.sechead p{color:var(--muted);font-size:14px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+@media (max-width:900px){.grid{grid-template-columns:1fr}}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow);padding:18px;display:grid;gap:10px;min-width:0;align-content:start}
+.card.wide{grid-column:1/-1}
+.tag{font-family:var(--mono);font-size:11.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);display:flex;gap:10px;flex-wrap:wrap}
+.tag b{color:var(--ink);font-weight:500}
+.q{font-size:14px}
+.q em{font-style:normal;font-weight:600}
+.ctl{display:flex;gap:8px;flex-wrap:wrap;align-items:center;font-size:13px;color:var(--muted)}
+.fig{overflow-x:auto;position:relative}
+.fig canvas{width:100%;height:auto;display:block}
+svg.ch{width:100%;height:auto;display:block}
+svg text{font-family:var(--body);fill:var(--ink)}
+svg .ax text{font-size:10.5px;fill:var(--muted)}
+svg .ax line,svg .ax path{stroke:var(--line)}
+svg .sm{font-size:10px;fill:var(--muted)}
+.read{font-size:13.5px;background:var(--faint);border-radius:6px;padding:8px 11px}
+dl.ficha{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;font-size:12.5px;margin:0;border-top:1px solid var(--faint);padding-top:10px}
+dl.ficha dt{color:var(--muted);font-weight:500}
+dl.ficha dd{margin:0}
+@media(max-width:560px){dl.ficha{grid-template-columns:1fr}dl.ficha dd{margin-bottom:6px}}
+.tip{position:fixed;pointer-events:none;background:var(--paper);color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:7px 10px;font-size:12.5px;box-shadow:0 4px 14px rgba(0,0,0,.14);max-width:260px;z-index:30}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.kpi{background:var(--bg);border:1px solid var(--faint);border-radius:8px;padding:10px 12px}
+.kpi span{display:block;font-size:12px;color:var(--muted)}
+.kpi b{font-family:var(--display);font-size:24px;font-weight:650;line-height:1.2}
+.kpi small{display:block;font-size:11.5px;color:var(--muted)}
+ul.qa{margin:0;padding-left:18px;font-size:13.5px;display:grid;gap:4px}
+footer{font-size:12.5px;color:var(--muted);max-width:90ch;display:grid;gap:6px}
+.pz-bar{display:flex;align-items:center;gap:1rem;min-height:50px;padding:.35rem max(16px,env(safe-area-inset-left,0px));background:var(--paper);border-bottom:1px solid var(--line);font-size:13px}
+.pz-home{display:flex;align-items:center;gap:.5rem;color:inherit;text-decoration:none;min-width:0}
+.pz-mark{width:26px;height:26px;border-radius:8px;display:grid;place-items:center;font:700 14px Georgia,serif;color:#fff;background:linear-gradient(135deg,#1740B0 0%,#00809D 55%,#F2A541 100%);flex:none}
+.pz-name{font-weight:700;letter-spacing:.01em}
+.pz-sub{color:var(--muted);padding-left:.55rem;border-left:1px solid var(--line);display:inline-flex;align-items:center;gap:6px}
+.pz-sub i{width:9px;height:9px;border-radius:50%;background:var(--accent);display:inline-block}
+.pz-tools{margin-left:auto}
+.pz-tools button{display:inline-flex;align-items:center;gap:.35rem;border:1px solid var(--line);background:var(--paper);color:var(--muted);border-radius:999px;padding:.34rem .75rem;font:600 12px var(--body);cursor:pointer}
+.pz-tools button:hover{color:var(--ink);border-color:var(--muted)}
+nav.mods{display:flex;gap:4px;flex-wrap:wrap}
+nav.mods button{font:600 13.5px var(--body);border:1px solid var(--line);background:var(--paper);color:var(--ink);padding:6px 13px;border-radius:999px;cursor:pointer}
+nav.mods button[aria-selected="true"]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.bar .in .sub{width:100%}
+.bar .in .sub[hidden]{display:none}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.mesa{display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr);gap:18px;align-items:start}
+@media (max-width:980px){.mesa{grid-template-columns:minmax(0,1fr)}}
+.pal{display:grid;gap:12px;position:sticky;top:110px}
+@media (max-width:980px){.pal{position:static;order:2}}
+.pal h4,.zone h4{margin:0;font:600 12px var(--body);letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.tiles{display:flex;flex-wrap:wrap;gap:5px}
+.tile{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;line-height:1.2;border:1px solid var(--line);border-left:4px solid var(--tc,var(--accent));background:var(--bg);color:var(--ink);border-radius:6px;padding:5px 8px;cursor:grab;user-select:none;font-family:var(--body)}
+.tile:hover{border-color:var(--accent);border-left-color:var(--tc,var(--accent))}
+.tile.on{opacity:.38}
+.tile .x{border:0;background:none;color:var(--muted);cursor:pointer;font-size:15px;padding:0 2px;line-height:1}
+.zone{min-height:70px;border:2px dashed var(--line);border-radius:10px;padding:10px;display:flex;flex-wrap:wrap;gap:6px;align-content:flex-start;background:var(--paper)}
+.zone.over{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 8%,var(--paper))}
+.zone h4{width:100%}
+.zone .empty{font-size:12.5px;color:var(--muted)}
+.btn{border:1px solid var(--accent);background:var(--accent);color:var(--accent-ink);padding:5px 12px;border-radius:999px;cursor:pointer;font:600 12.5px var(--body)}
+.btn.ghost{background:transparent;color:var(--accent)}
+.row{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.scroll{max-height:360px;overflow:auto;padding-right:4px}
+table.mt{border-collapse:collapse;font-size:12.5px;font-variant-numeric:tabular-nums;width:100%}
+table.mt th,table.mt td{padding:5px 7px;border-bottom:1px solid var(--faint);text-align:right;white-space:nowrap}
+table.mt th:first-child,table.mt td:first-child{text-align:left;white-space:normal;min-width:120px}
+table.mt thead th{font-weight:600;color:var(--muted);font-size:11.5px;vertical-align:bottom;white-space:normal;min-width:76px}
+.wrow{display:grid;grid-template-columns:minmax(0,1fr) 100px auto;gap:8px;align-items:center;font-size:12.5px;padding:4px 0;border-bottom:1px solid var(--faint)}
+.wrow input[type=range]{width:100%;accent-color:var(--accent)}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:6px;overflow:hidden}
+.seg button{border:0;background:none;padding:2px 7px;font-size:11.5px;white-space:nowrap;cursor:pointer;color:var(--ink)}
+.seg button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink)}
+.tw{overflow-x:auto}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+
+/* Cabecera de la suite PENSARes v12: degradado azul, isla dibujada, sol y paisaje de línea con el Teide */
+:root{--hero-a:#2352C9;--hero-b:#1740B0;--hero-c:#0B2A78}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--hero-a:#26335C;--hero-b:#161C2E;--hero-c:#0C0F18}}
+:root[data-theme="dark"]{--hero-a:#26335C;--hero-b:#161C2E;--hero-c:#0C0F18}
+.herowrap{max-width:1192px;margin:0 auto;padding:14px max(16px,env(safe-area-inset-left,0px)) 0}
+.hero{display:block;max-width:none;gap:0;position:relative;overflow:hidden;border-radius:30px;color:#fff;padding:clamp(1.8rem,4.5vw,3.2rem) clamp(1.2rem,4.5vw,3.4rem) 0;background:radial-gradient(120% 90% at 85% 0%,var(--hero-a) 0%,var(--hero-b) 38%,var(--hero-c) 100%);box-shadow:0 22px 54px rgba(11,42,120,.22)}
+.hero-grid{position:relative;z-index:2;display:grid;grid-template-columns:1.1fr 1fr;gap:clamp(1.5rem,4vw,3.5rem);align-items:center}
+.hero .eyebrow{font:500 12px var(--mono);letter-spacing:.16em;text-transform:uppercase;color:rgba(255,255,255,.75);display:flex;align-items:center;gap:10px;margin-bottom:16px;flex-wrap:wrap}
+.hero .eyebrow::before{content:"";width:22px;height:1px;background:var(--sun)}
+.hero h1{font-family:var(--display);font-weight:500;font-size:clamp(2.1rem,5vw,3.6rem);line-height:1.04;letter-spacing:-.02em;margin:0 0 18px;max-width:16ch;text-wrap:balance;color:#fff}
+.hero h1 em{font-style:italic;color:var(--sun)}
+.hero .lead{font-size:clamp(1rem,1.3vw,1.08rem);color:rgba(255,255,255,.9);max-width:60ch;margin:0}
+.hero-nums{display:flex;flex-wrap:wrap;gap:14px 28px;margin-top:22px}
+.hero-nums div{display:grid;gap:2px}
+.hero-nums b{font-family:var(--display);font-weight:500;font-size:clamp(1.5rem,2.6vw,2rem);line-height:1}
+.hero-nums span{font:500 10.5px var(--mono);letter-spacing:.12em;text-transform:uppercase;color:rgba(255,255,255,.72)}
+.hmap{min-width:0}
+.hmap svg{width:100%;height:auto;display:block;overflow:visible}
+.isla{fill:rgba(255,255,255,.16);stroke:rgba(255,255,255,.85);stroke-width:1.3;stroke-linejoin:round}
+.hmap-cap{font-size:13px;color:rgba(255,255,255,.8);margin:14px 0 0;border-top:1px solid rgba(255,255,255,.2);padding-top:12px}
+.scape{display:block;width:calc(100% + 2*clamp(1.2rem,4.5vw,3.4rem));max-width:none;margin:.4rem calc(-1*clamp(1.2rem,4.5vw,3.4rem)) 0;height:clamp(110px,15vw,210px);color:rgba(255,255,255,.55)}
+#canariasScape path{fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke}
+#canariasScape path.f1{opacity:.7}#canariasScape path.f2{opacity:.42}#canariasScape path.sea{opacity:.55}
+#canariasScape .dot{fill:currentColor;opacity:.7}
+#canariasScape .sun{fill:none;stroke:var(--sun);stroke-width:1.8;stroke-linecap:round;vector-effect:non-scaling-stroke}
+.intro{display:grid;gap:12px;max-width:86ch}
+@media(max-width:820px){.hero-grid{grid-template-columns:1fr}.hmap{max-width:420px}}
+
+.tipos{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}
+.tipo{border:1px solid var(--line);border-radius:14px;padding:12px 14px;background:var(--bg)}
+.tipo h4{margin:0 0 4px;font-family:var(--display);font-size:16px;font-weight:600;display:flex;gap:8px;align-items:baseline}
+.tipo .tk{font-family:var(--mono);font-size:12px;background:var(--accent);color:var(--accent-ink);border-radius:999px;padding:1px 8px}
+.tipo .chips{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px}
+.tipo .chip{font-size:12.5px;border:1px solid var(--line);border-radius:999px;padding:2px 9px;background:var(--paper);display:inline-flex;align-items:center;gap:5px}
+.tipo .chip i{width:8px;height:8px;border-radius:50%;display:inline-block}
+.tipo .chip.can{border:2px solid var(--hl);font-weight:700}
+.tipo .chip.fx{border-color:var(--fx);color:var(--fx)}
+
+.maps2{display:grid;grid-template-columns:1fr 1fr;gap:14px;align-items:start}
+@media (max-width:820px){.maps2{grid-template-columns:1fr}}
+.mapsvg{width:100%;height:auto;display:block}
+g.mdot{cursor:pointer}
+g.mdot:focus{outline:none}g.mdot:focus-visible circle,g.mdot:hover circle{stroke:var(--fx);stroke-width:2.5}
+.mlbl{font:11px var(--body);fill:var(--ink);paint-order:stroke;stroke:var(--paper);stroke-width:3px;stroke-linejoin:round;pointer-events:none}
+.mlbl.can{font-weight:700}.mlbl.fx{fill:var(--fx);font-weight:700}
+.mleg{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:12.5px;color:var(--muted);margin:8px 0}
+.mleg span{display:inline-flex;align-items:center;gap:6px}.mleg i{display:inline-block;width:11px;height:11px;border-radius:50%}
+.mleg .ramp b{display:inline-block;width:120px;height:9px;border-radius:5px}
+.mlist{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px 18px;margin-top:10px}
+.mlist h4{margin:4px 0 6px;font-size:13px}.mlist .chips{display:flex;flex-wrap:wrap;gap:5px}
+.mlist button.chip{font:inherit;font-size:12.5px;padding:3px 9px;border:1px solid var(--line);border-radius:999px;background:var(--paper);color:var(--ink);cursor:pointer}
+.mlist button.chip:hover{border-color:var(--accent)}.mlist button.chip.can{font-weight:700;border-color:var(--hl)}
+@media (max-width:560px){.mlbl{font-size:19px}.mlbl:not(.can):not(.fx){display:none}}
+.rform{display:grid;gap:10px;margin:6px 0 10px}.rform label{display:grid;gap:4px;font-size:13px;color:var(--muted)}
+.rform input,.rform textarea{font:inherit;font-size:14px;color:var(--ink);background:var(--paper);border:1px solid var(--line);border-radius:8px;padding:7px 9px;width:100%;box-sizing:border-box}
+fieldset.rsec{border:1px solid var(--line);border-radius:10px;padding:8px 12px 10px;margin:8px 0;display:grid;gap:5px}
+fieldset.rsec legend{font-weight:700;font-size:13px;padding:0 4px}fieldset.rsec label{font-size:13px;display:flex;gap:7px;align-items:baseline}
+.rgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:4px 14px}
+.report{display:grid;gap:16px;margin-top:18px}
+.report .rhead{border-top:4px solid var(--accent);padding-top:10px}.report .rhead h1{font-family:var(--display);font-size:30px;margin:4px 0;color:var(--ink)}
+.report .rhead .eyebrow{font:12px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:0}
+.report .rblock{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:16px 20px}
+.report .rblock h2{font-family:var(--display);margin:0 0 4px}
+table.rsum{border-collapse:collapse;width:100%;font-size:14px;margin-top:8px}table.rsum th{text-align:left;font-weight:600;color:var(--muted);padding:5px 12px 5px 0;width:42%;vertical-align:top}
+table.rsum td{padding:5px 0}table.rsum tr{border-top:1px solid var(--line)}
+.report .rnote,.report .rsel{font-size:12.5px;color:var(--muted)}
+.report .rfoot{font-size:12px;color:var(--muted);border-top:1px solid var(--line);padding-top:8px}
+#printroot{display:none}
+@media print{
+  @page{size:A4;margin:13mm 12mm}
+  body.prep{background:#fff!important}
+  body.prep>*:not(#printroot){display:none!important}
+  #printroot{display:grid!important;gap:12px;margin:0;
+    --bg:#fff;--paper:#fff;--ink:#0E1E4A;--muted:#4A5575;--line:#DDD8CC;--faint:#F1EEE7;--accent:#00809D;--sun:#F2A541;
+    --c1:#1740B0;--c2:#0F7B6C;--c3:#7A4FB0;--c4:#8A6A1F;--c0:#8A90A6;--hl:#0E1E4A;--fx:#A11D3A;
+    --s0:#E3F0F3;--s1:#A9D3DC;--s2:#5FAEC0;--s3:#1F8099;--s4:#0B4F63;--dvL:#1740B0;--dvM:#ECE8E0;--dvH:#B34B27;--na:#D9D4C8;
+    color:var(--ink);background:#fff;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  #printroot article.card,#printroot .rblock{break-inside:avoid;box-shadow:none;border:1px solid var(--line);background:#fff;max-width:none}
+  #printroot .read{background:var(--faint)}
+  #printroot svg{max-height:235mm}
+  #printroot .maps2{grid-template-columns:1.15fr 1fr}
+  #printroot .tw{overflow:visible}#printroot table.mt{font-size:9.5px;width:100%}#printroot table.mt th{white-space:normal}
+}
+.langbtn{font:inherit;font-size:13px;color:var(--ink);text-decoration:none;border:1px solid var(--line);border-radius:999px;padding:5px 12px;margin-right:8px;background:var(--paper)}.langbtn:hover{border-color:var(--accent)}
+@media print{.langbtn{display:none}}
+
+/* Portal África: misma línea PENSARes v12; color propio del portal = ocre #A8521C; rampa de V en ocres */
+:root{--accent:#A8521C;--s0:#F6EBDD;--s1:#EBC79F;--s2:#D9975C;--s3:#B0612D;--s4:#6E3313;--t1:#7A4FB0;--t2:#0F7B6C;--t3:#A11D3A;--t4:#8A90A6}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--accent:#E8955E;--accent-ink:#0C0F18;--s0:#2A1D14;--s1:#5A3920;--s2:#9A5F31;--s3:#D58B52;--s4:#F4C79A;--t1:#B68BEA;--t2:#5CC8B4;--t3:#F27A93;--t4:#8A90A6}}
+:root[data-theme="dark"]{--accent:#E8955E;--accent-ink:#0C0F18;--s0:#2A1D14;--s1:#5A3920;--s2:#9A5F31;--s3:#D58B52;--s4:#F4C79A;--t1:#B68BEA;--t2:#5CC8B4;--t3:#F27A93;--t4:#8A90A6}
+.pz-mark{background:linear-gradient(135deg,#1740B0 0%,#A8521C 60%,#F2A541 100%)}
+.pais{fill:rgba(255,255,255,.07);stroke:rgba(255,255,255,.35);stroke-width:.6}
+.pais.pil{fill:rgba(255,255,255,.2);stroke:rgba(255,255,255,.95);stroke-width:1.1}
+.amap{position:relative;width:100%}
+.amap svg{width:100%;height:auto;display:block}
+.amap path.u{stroke:var(--paper);stroke-width:.25}
+.amap path.u:hover{stroke:var(--ink);stroke-width:1.2}
+.amap path.u.sel{stroke:var(--fx);stroke-width:2}
+.amap path.ctx{fill:var(--faint);stroke:var(--line);stroke-width:.5}
+.amap path.bord{fill:none;stroke:var(--ink);stroke-width:.7;stroke-opacity:.55;pointer-events:none}
+.ramp{display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--muted);flex-wrap:wrap}
+.ramp .sw{display:inline-flex}
+.ramp .sw i{width:28px;height:10px;display:inline-block}
+.rows{display:grid;gap:6px}
+.r3{display:grid;grid-template-columns:112px minmax(0,1fr) 54px;gap:10px;align-items:center;font-size:13px}
+.r3 .trk{position:relative;height:18px;background:var(--faint);border-radius:4px}
+.r3 .rng{position:absolute;top:7px;height:4px;background:var(--s2);border-radius:2px}
+.r3 .med{position:absolute;top:2px;width:3px;height:14px;background:var(--ink);border-radius:1px}
+.r3 .fut{position:absolute;top:3px;width:12px;height:12px;border-radius:50%;border:2px solid var(--fx);background:var(--paper);transform:translateX(-6px)}
+.r3 b{font-variant-numeric:tabular-nums;text-align:right}
+.bars .r3 .bar{height:14px;background:var(--accent);border-radius:3px}
+.split{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:18px;align-items:start}
+@media (max-width:900px){.split{grid-template-columns:1fr}}
+.kv{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:3px 12px;font-size:13px}
+.kv span{color:var(--muted)}
+.kv b,.kv i{font-variant-numeric:tabular-nums;text-align:right;font-style:normal}
+.kv i{color:var(--muted)}
+.kv h5{grid-column:1/-1;margin:8px 0 2px;font:600 12px var(--body);color:var(--muted);text-transform:uppercase;letter-spacing:.05em}
+.comp{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.comp div{background:var(--bg);border:1px solid var(--faint);border-radius:8px;padding:8px 10px}
+.comp span{font-size:12px;color:var(--muted);display:block}
+.comp b{font-family:var(--display);font-size:26px;font-weight:600}
+.cmp .row3{display:grid;grid-template-columns:150px minmax(0,1fr) 60px;gap:8px;align-items:center;font-size:12.5px;min-height:20px}
+.cmp .row3 .trk{position:relative;height:16px;border-bottom:1px solid var(--faint)}
+.cmp .row3 .dot{position:absolute;top:3px;width:10px;height:10px;border-radius:50%;transform:translateX(-5px)}
+.cmp .row3 .rg{position:absolute;top:7px;height:2px;background:var(--s2)}
+.cmp .row3.af .dot{background:var(--accent)}
+.cmp .row3.is .dot{background:var(--c1)}
+.cmp .row3.res .dot{background:var(--paper);border:2px solid var(--c1)}
+.cmp .row3.can{font-weight:700}
+.cmp .row3.can .dot{background:var(--hl);width:12px;height:12px;top:2px}
+.cmp .sep{font:600 12px var(--body);color:var(--muted);margin:8px 0 2px;text-transform:uppercase;letter-spacing:.05em}
+.tsearch{font:inherit;font-size:14px;padding:5px 9px;border:1px solid var(--line);border-radius:6px;background:var(--paper);color:var(--ink);min-width:180px}
+table.mt td.na{color:var(--muted)}
+table.mt tbody tr{cursor:pointer}
+table.mt tbody tr:hover{background:var(--faint)}
+table.mt th.s{cursor:pointer}
+.tbox{max-height:520px;overflow:auto}
+
+.pz-tools{display:flex;gap:8px;align-items:center}
+.pz-tools a.langsw{display:inline-flex;align-items:center;border:1px solid var(--line);background:var(--paper);color:var(--muted);border-radius:999px;padding:.34rem .75rem;font:600 12px var(--body);text-decoration:none}
+.pz-tools a.langsw:hover{color:var(--ink);border-color:var(--muted)}
+
+:root{--accent:#2F5D8C;--s0:#F3E9DA;--s1:#E6C49B;--s2:#D38D57;--s3:#A9572A;--s4:#5E2A10;--t1:#7A4FB0;--t2:#0F7B6C;--t3:#A11D3A;--t4:#8A6A1F;--t5:#1740B0}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--accent:#7FB0E0;--accent-ink:#0C0F18;--s0:#2A1D14;--s1:#5A3920;--s2:#9A5F31;--s3:#D58B52;--s4:#F4C79A;--t1:#B68BEA;--t2:#5CC8B4;--t3:#F27A93;--t4:#D9B45A;--t5:#7FA2FF}}
+:root[data-theme="dark"]{--accent:#7FB0E0;--accent-ink:#0C0F18;--s0:#2A1D14;--s1:#5A3920;--s2:#9A5F31;--s3:#D58B52;--s4:#F4C79A;--t1:#B68BEA;--t2:#5CC8B4;--t3:#F27A93;--t4:#D9B45A;--t5:#7FA2FF}
+.cmap{position:relative}.cmap canvas{width:100%;display:block;cursor:pointer}
+.sugg{display:grid;gap:2px;max-height:240px;overflow:auto;margin-top:6px}
+.sugg button{text-align:left;font:inherit;font-size:13px;background:var(--paper);border:1px solid var(--line);border-radius:6px;padding:4px 8px;color:var(--ink);cursor:pointer}
+.sugg button:hover{border-color:var(--muted)}
+.loading{font-size:13px;color:var(--muted);padding:20px 0}
+input.tsearch{font:inherit;font-size:13px;padding:4px 8px;border:1px solid var(--line);border-radius:6px;background:var(--paper);color:var(--ink)}
+@media (max-width:560px){.ctl{flex-wrap:wrap}.ctl label{min-width:0;max-width:100%;display:flex;flex-wrap:wrap;gap:4px}.ctl select{max-width:100%;min-width:0}.split,.split>*{min-width:0;max-width:100%}.card{min-width:0}}@media (max-width:560px){.card,.s{grid-template-columns:minmax(0,1fr)}}</style></head><body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><symbol id="canariasScape" viewBox="0 0 1440 300"><circle cx="1210" cy="78" r="26" class="sun"/><path class="sun" d="M1244.0 78.0 L1254.0 78.0"/><path class="sun" d="M1239.4 95.0 L1248.1 100.0"/><path class="sun" d="M1227.0 107.4 L1232.0 116.1"/><path class="sun" d="M1210.0 112.0 L1210.0 122.0"/><path class="sun" d="M1193.0 107.4 L1188.0 116.1"/><path class="sun" d="M1180.6 95.0 L1171.9 100.0"/><path class="sun" d="M1176.0 78.0 L1166.0 78.0"/><path class="sun" d="M1180.6 61.0 L1171.9 56.0"/><path class="sun" d="M1193.0 48.6 L1188.0 39.9"/><path class="sun" d="M1210.0 44.0 L1210.0 34.0"/><path class="sun" d="M1227.0 48.6 L1232.0 39.9"/><path class="sun" d="M1239.4 61.0 L1248.1 56.0"/><path d="M-44 268 q11.0 -4 22.0 0 t22.0 0 q11.0 -4 22.0 0 t22.0 0 q11.0 -4 22.0 0 t22.0 0 q11.0 -4 22.0 0 t22.0 0 q11.0 -4 22.0 0 t22.0 0 q11.0 -4 22.0 0 t22.0 0 q11.0 -4 22.0 0 t22.0 0 q11.0 -4 22.0 0 t22.0 0 q11.0 -4 22.0 0 t22.0 0 q11.0 -4 22.0 0 t22.0 0 q11.0 -4 22.0 0 t22.0 0 q11.0 -4 22.0 0 t22.0 0 q11.0 -4 22.0 0 t22.0 0 q11.0 -4 22.0 0 t22.0 0 q11.0 -4 22.0 0 t22.0 0 q11.0 -4 22.0 0 t22.0 0 q11.0 -4 22.0 0 t22.0 0 q11.0 -4 22.0 0 t22.0 0 q11.0 -4 22.0 0 t22.0 0 q11.0 -4 22.0 0 t22.0 0 q11.0 -4 22.0 0 t22.0 0 q11.0 -4 22.0 0 t22.0 0 q11.0 -4 22.0 0 t22.0 0 q11.0 -4 22.0 0 t22.0 0 q11.0 -4 22.0 0 t22.0 0 q11.0 -4 22.0 0 t22.0 0 q11.0 -4 22.0 0 t22.0 0 q11.0 -4 22.0 0 t22.0 0 q11.0 -4 22.0 0 t22.0 0 q11.0 -4 22.0 0 t22.0 0 q11.0 -4 22.0 0 t22.0 0 q11.0 -4 22.0 0 t22.0 0 q11.0 -4 22.0 0 t22.0 0 q11.0 -4 22.0 0 t22.0 0 q11.0 -4 22.0 0 t22.0 0" class="sea"/><path d="M-24 281 q9.5 -3.5 19.0 0 t19.0 0 q9.5 -3.5 19.0 0 t19.0 0 q9.5 -3.5 19.0 0 t19.0 0 q9.5 -3.5 19.0 0 t19.0 0 q9.5 -3.5 19.0 0 t19.0 0 q9.5 -3.5 19.0 0 t19.0 0 q9.5 -3.5 19.0 0 t19.0 0 q9.5 -3.5 19.0 0 t19.0 0 q9.5 -3.5 19.0 0 t19.0 0 q9.5 -3.5 19.0 0 t19.0 0 q9.5 -3.5 19.0 0 t19.0 0 q9.5 -3.5 19.0 0 t19.0 0 q9.5 -3.5 19.0 0 t19.0 0 q9.5 -3.5 19.0 0 t19.0 0 q9.5 -3.5 19.0 0 t19.0 0 q9.5 -3.5 19.0 0 t19.0 0 q9.5 -3.5 19.0 0 t19.0 0 q9.5 -3.5 19.0 0 t19.0 0 q9.5 -3.5 19.0 0 t19.0 0 q9.5 -3.5 19.0 0 t19.0 0 q9.5 -3.5 19.0 0 t19.0 0 q9.5 -3.5 19.0 0 t19.0 0 q9.5 -3.5 19.0 0 t19.0 0 q9.5 -3.5 19.0 0 t19.0 0 q9.5 -3.5 19.0 0 t19.0 0 q9.5 -3.5 19.0 0 t19.0 0 q9.5 -3.5 19.0 0 t19.0 0 q9.5 -3.5 19.0 0 t19.0 0 q9.5 -3.5 19.0 0 t19.0 0 q9.5 -3.5 19.0 0 t19.0 0 q9.5 -3.5 19.0 0 t19.0 0 q9.5 -3.5 19.0 0 t19.0 0 q9.5 -3.5 19.0 0 t19.0 0 q9.5 -3.5 19.0 0 t19.0 0 q9.5 -3.5 19.0 0 t19.0 0 q9.5 -3.5 19.0 0 t19.0 0 q9.5 -3.5 19.0 0 t19.0 0 q9.5 -3.5 19.0 0 t19.0 0 q9.5 -3.5 19.0 0 t19.0 0 q9.5 -3.5 19.0 0 t19.0 0" class="sea f1"/><path d="M-26 293 q8.0 -3 16.0 0 t16.0 0 q8.0 -3 16.0 0 t16.0 0 q8.0 -3 16.0 0 t16.0 0 q8.0 -3 16.0 0 t16.0 0 q8.0 -3 16.0 0 t16.0 0 q8.0 -3 16.0 0 t16.0 0 q8.0 -3 16.0 0 t16.0 0 q8.0 -3 16.0 0 t16.0 0 q8.0 -3 16.0 0 t16.0 0 q8.0 -3 16.0 0 t16.0 0 q8.0 -3 16.0 0 t16.0 0 q8.0 -3 16.0 0 t16.0 0 q8.0 -3 16.0 0 t16.0 0 q8.0 -3 16.0 0 t16.0 0 q8.0 -3 16.0 0 t16.0 0 q8.0 -3 16.0 0 t16.0 0 q8.0 -3 16.0 0 t16.0 0 q8.0 -3 16.0 0 t16.0 0 q8.0 -3 16.0 0 t16.0 0 q8.0 -3 16.0 0 t16.0 0 q8.0 -3 16.0 0 t16.0 0 q8.0 -3 16.0 0 t16.0 0 q8.0 -3 16.0 0 t16.0 0 q8.0 -3 16.0 0 t16.0 0 q8.0 -3 16.0 0 t16.0 0 q8.0 -3 16.0 0 t16.0 0 q8.0 -3 16.0 0 t16.0 0 q8.0 -3 16.0 0 t16.0 0 q8.0 -3 16.0 0 t16.0 0 q8.0 -3 16.0 0 t16.0 0 q8.0 -3 16.0 0 t16.0 0 q8.0 -3 16.0 0 t16.0 0 q8.0 -3 16.0 0 t16.0 0 q8.0 -3 16.0 0 t16.0 0 q8.0 -3 16.0 0 t16.0 0 q8.0 -3 16.0 0 t16.0 0 q8.0 -3 16.0 0 t16.0 0 q8.0 -3 16.0 0 t16.0 0 q8.0 -3 16.0 0 t16.0 0 q8.0 -3 16.0 0 t16.0 0 q8.0 -3 16.0 0 t16.0 0 q8.0 -3 16.0 0 t16.0 0 q8.0 -3 16.0 0 t16.0 0 q8.0 -3 16.0 0 t16.0 0 q8.0 -3 16.0 0 t16.0 0 q8.0 -3 16.0 0 t16.0 0 q8.0 -3 16.0 0 t16.0 0" class="sea f2"/><path d="M0 258 H1440" class="f2"/><path d="M430 258 C520 238 585 200 628 160 C650 140 664 150 676 138 C690 118 700 92 708 72 L718 66 L730 68 L742 76 C764 108 792 142 834 172 C900 214 972 240 1046 258"/><path d="M698 88 L706 97 L714 90 L722 99 L730 92 L738 100 L748 93" class="f1"/><path d="M718 70 C712 118 694 178 664 252" class="f2"/><path d="M731 70 C744 128 772 186 806 252" class="f2"/><path d="M742 78 C770 130 820 178 900 226" class="f2"/><path d="M502 244 q7 -4 14 0" class="f2"/><path d="M516 248 q7 -4 14 0" class="f2"/><path d="M530 252 q7 -4 14 0" class="f2"/><path d="M530 234 q7 -4 14 0" class="f2"/><path d="M544 238 q7 -4 14 0" class="f2"/><path d="M558 242 q7 -4 14 0" class="f2"/><path d="M558 222 q7 -4 14 0" class="f2"/><path d="M572 226 q7 -4 14 0" class="f2"/><path d="M586 230 q7 -4 14 0" class="f2"/><path d="M586 206 q7 -4 14 0" class="f2"/><path d="M600 210 q7 -4 14 0" class="f2"/><path d="M614 214 q7 -4 14 0" class="f2"/><path d="M70 258 C140 240 180 214 212 198 L222 194 Q238 204 256 192 L266 196 C300 212 336 238 392 258"/><path d="M222 194 Q238 184 256 192" class="f1"/><path d="M118 252 a7 7 0 0 1 14 0" class="f1"/><circle cx="125" cy="250" r="1.4" class="dot"/><path d="M144 252 a7 7 0 0 1 14 0" class="f1"/><circle cx="151" cy="250" r="1.4" class="dot"/><path d="M170 252 a7 7 0 0 1 14 0" class="f1"/><circle cx="177" cy="250" r="1.4" class="dot"/><path d="M196 252 a7 7 0 0 1 14 0" class="f1"/><circle cx="203" cy="250" r="1.4" class="dot"/><path d="M222 252 a7 7 0 0 1 14 0" class="f1"/><circle cx="229" cy="250" r="1.4" class="dot"/><path d="M248 252 a7 7 0 0 1 14 0" class="f1"/><circle cx="255" cy="250" r="1.4" class="dot"/><path d="M274 252 a7 7 0 0 1 14 0" class="f1"/><circle cx="281" cy="250" r="1.4" class="dot"/><path d="M300 252 a7 7 0 0 1 14 0" class="f1"/><circle cx="307" cy="250" r="1.4" class="dot"/><path d="M326 252 a7 7 0 0 1 14 0" class="f1"/><circle cx="333" cy="250" r="1.4" class="dot"/><path d="M404 258 C402 242 403 228 406 214"/><path d="M406 214 L388 200 M406 214 L424 198 M406 214 L405 196 M388 200 L376 190 M388 200 L392 186 M424 198 L436 190 M424 198 L420 186 M405 196 L398 184 M405 196 L412 184"/><path d="M364 190 q6 -12 14 -4 q6 -12 14 -3 q6 -12 14 -2 q6 -12 14 -1 q6 -12 14 1 q6 -10 12 4"/><path d="M370 186 C380 170 432 166 446 186" class="f1"/><path d="M1058 258 V240 H1082 V258"/><path d="M1063 246 h5 v5 h-5z" class="f1"/><path d="M1073 258 v-8 h5 v8" class="f1"/><path d="M1086 258 V234 H1106 V258"/><path d="M1091 240 h5 v5 h-5z" class="f1"/><path d="M1097 258 v-8 h5 v8" class="f1"/><path d="M1110 258 V242 H1138 V258"/><path d="M1115 248 h5 v5 h-5z" class="f1"/><path d="M1129 258 v-8 h5 v8" class="f1"/><path d="M1186 258 V238 H1208 V258"/><path d="M1191 244 h5 v5 h-5z" class="f1"/><path d="M1199 258 v-8 h5 v8" class="f1"/><path d="M1212 258 V244 H1238 V258"/><path d="M1217 250 h5 v5 h-5z" class="f1"/><path d="M1229 258 v-8 h5 v8" class="f1"/><path d="M1142 258 V226 H1180 V258 M1138 226 L1161 212 L1184 226"/><path d="M1150 212 V190 H1166 V212 M1154 202 a4 4 0 0 1 8 0 v6 h-8z M1158 190 v-6" class="f1"/><path d="M1156 258 v-14 a5 5 0 0 1 10 0 v14" class="f1"/><path d="M1262 258 Q1258 221.0 1268 184"/><path d="M1268 184 q-18 -8 -30 10"/><path d="M1268 184 q-16 -16 -24 -12"/><path d="M1268 184 q-4 -18 0 -20"/><path d="M1268 184 q14 -16 22 -12"/><path d="M1268 184 q18 -8 30 10"/><path d="M1296 258 Q1292 229.0 1292 200"/><path d="M1292 200 q-18 -8 -30 10"/><path d="M1292 200 q-16 -16 -24 -12"/><path d="M1292 200 q-4 -18 0 -20"/><path d="M1292 200 q14 -16 22 -12"/><path d="M1292 200 q18 -8 30 10"/><path d="M1238 258 Q1234 236.0 1241 214"/><path d="M1241 214 q-18 -8 -30 10"/><path d="M1241 214 q-16 -16 -24 -12"/><path d="M1241 214 q-4 -18 0 -20"/><path d="M1241 214 q14 -16 22 -12"/><path d="M1241 214 q18 -8 30 10"/><path d="M1370 258 L1376 206 H1392 L1398 258 M1372 206 L1384 196 L1396 206"/><path d="M1384 204 L1360 178 M1384 204 L1410 182 M1384 204 L1406 228 M1384 204 L1362 226" class="f1"/><circle cx="1384" cy="204" r="2.4" class="dot"/><path d="M250 92 h70 a12 12 0 0 0 -16 -16 a18 18 0 0 0 -32 -2 a12 12 0 0 0 -22 18z" class="f1"/><path d="M930 62 h56 a10 10 0 0 0 -12 -13 a15 15 0 0 0 -27 -2 a10 10 0 0 0 -17 15z" class="f1"/><path d="M560 74 q6 -7 12 0 q6 -7 12 0 M594 60 q5 -6 10 0 q5 -6 10 0" class="f1"/></symbol></defs></svg>
+<div class="pz-bar"><span class="pz-home"><span class="pz-mark" aria-hidden="true">P</span><span class="pz-name">PENSARes</span><span class="pz-sub"><i aria-hidden="true"></i>Europe</span></span>
+  <div class="pz-tools"><a class="langsw" href="index.html" hreflang="es" lang="es">ES</a><button type="button" id="themeBtn">Dark theme</button></div></div>
+<div class="herowrap"><header class="hero">
+ <div class="hero-grid">
+  <div>
+   <p class="eyebrow"><span>PENSARes · Europe · 38 countries · data v1.3 · 22/12/2026</span></p>
+   <h1>Europe <em>vulnerable</em> to heat</h1>
+   <p class="lead">A climate and social vulnerability index for 98,123 municipalities and 1,428 NUTS3 regions of the European Union, EFTA, the United Kingdom and the Western Balkans, built with the same method as for the Canary Islands, the islands study and Africa: exposure, sensitivity and adaptive capacity, today and under the climate of 2050 and 2090.</p>
+   <div class="hero-nums"><div><b>38</b><span>countries</span></div><div><b id="hnPob">—</b><span>inhabitants</span></div><div><b>98,123</b><span>municipalities</span></div><div><b>1,428</b><span>NUTS3 regions</span></div></div>
+  </div>
+  <div class="hmap"><svg id="heroMap" viewBox="0 0 420 440" role="img" aria-label="Outline of Europe with the 38 study countries"></svg>
+   <p class="hmap-cap">The Canary Islands, Madeira, the Azores and the French overseas territories are not here: they belong to the islands portal.</p></div>
+ </div>
+ <svg class="scape" viewBox="0 0 1440 300" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><use href="#canariasScape" width="1440" height="300"/></svg>
+</header></div>
+<div class="bar"><div class="in">
+  <nav class="mods" role="tablist" aria-label="Modules">
+    <button role="tab" data-mod="laminas" aria-selected="true">Plates</button><button role="tab" data-mod="mapa" aria-selected="false">Map</button><button role="tab" data-mod="ficha" aria-selected="false">Municipality profile</button><button role="tab" data-mod="datos" aria-selected="false">Data</button><button role="tab" data-mod="metodo" aria-selected="false">Method and quality</button>
+  </nav>
+  <label>Scale <select id="escala" aria-label="Percentile scale"><option value="europa">Percentile across Europe</option><option value="pais">Percentile within country</option></select></label>
+  <nav class="chips sub" id="subnav" aria-label="Plate sections">
+    <a href="#panorama">Overview</a><a href="#componentes">Components</a><a href="#tipologias">Typologies</a><a href="#futuro">Future</a><a href="#validacion">Validation</a><a href="#refugios">Refuges</a>
+  </nav>
+</div></div>
+<div class="wrap">
+<header class="intro">
+  <p class="note"><b>How to read the index.</b> V = mean of exposure (E), sensitivity (S) and 100 − adaptive capacity (AC), from 0 to 100. With “percentile across Europe” units are compared across the whole set; with “within country”, each against its own country. For E, S and V, higher is worse; for AC, higher is better. The plates use the 1,428 NUTS3 regions; the Map module and the profile go down to municipalities.</p>
+</header>
+
+<div id="mod-laminas">
+<section class="s" id="panorama">
+  <div class="sechead"><h3 class="sec">Overview</h3><p>Where vulnerability concentrates and how it is spread within each country.</p></div>
+  <div class="grid">
+    <article class="card wide"><div class="tag"><b>01</b><span>Choropleth map</span></div><h2 id="t01">Vulnerability concentrates in the south-east: the Balkans, Greece, Romania and the south of Iberia and Italy</h2>
+      <div class="ctl"><label>Show <select id="v01"><option value="V">Index V</option><option value="E">Exposure E</option><option value="S">Sensitivity S</option><option value="AC">Adaptive capacity AC</option></select></label></div>
+      <div class="split"><div class="amap" id="m01"></div><div><div class="ramp" id="r01"></div><p class="read" id="rd01"></p><div class="rows" id="top01"></div></div></div>
+      <dl class="ficha"><dt>Data</dt><dd>1,428 NUTS3 2024 regions; values weighted by the population of their municipalities. Click a region to see its municipalities in the Map module.</dd></dl></article>
+    <article class="card wide"><div class="tag"><b>02</b><span>Range by country</span></div><h2>Serbia, Greece, Albania and Montenegro have the highest median; Iceland, Ireland and the Netherlands the lowest</h2>
+      <div class="rows" id="c02"></div>
+      <p class="read">Tick: population-weighted median (percentile across Europe). Band: 10 % to 90 % of municipalities. Red circle: median under SSP5-8.5 in 2081–2100.</p>
+      <dl class="ficha"><dt>Data</dt><dd>paises_resumen.csv. Bosnia and Herzegovina, Kosovo and Liechtenstein have no V for lack of social data.</dd><dt>Caution</dt><dd>Albania, Montenegro, North Macedonia and Serbia have a partial S (3–4 indicators) and no income: their V compares less well.</dd></dl></article>
+  </div>
+</section>
+<section class="s" id="componentes">
+  <div class="sechead"><h3 class="sec">Components</h3><p>In Europe heat and adaptive capacity go in opposite directions; social sensitivity goes its own way.</p></div>
+  <div class="grid">
+    <article class="card"><div class="tag"><b>03</b><span>Scatter</span></div><h2 id="t03">Exposure is barely related to sensitivity</h2>
+      <div class="fig" id="c03"></div><p class="read" id="rd03"></p>
+      <dl class="ficha"><dt>Data</dt><dd>Each dot is a NUTS3 region, sized by population and coloured by typology.</dd></dl></article>
+    <article class="card"><div class="tag"><b>04</b><span>Correlations</span></div><h2 id="t04">Correlations between components by country</h2>
+      <div class="tw" style="max-height:520px;overflow:auto"><table class="mt" id="c04"></table></div>
+      <p class="read">Spearman between components, computed over each country's municipalities. In red, |ρ| ≥ 0.7.</p>
+      <dl class="ficha"><dt>Data</dt><dd>correlaciones_componentes.csv.</dd></dl></article>
+  </div>
+</section>
+<section class="s" id="tipologias">
+  <div class="sechead"><h3 class="sec">Typologies and hotspots</h3><p>Regional profiles (k-means on E, S and AC) and spatial clusters (LISA).</p></div>
+  <div class="grid">
+    <article class="card wide"><div class="tag"><b>05</b><span>Typologies</span></div><h2 id="t05">Four regional profiles</h2>
+      <div class="split"><div class="amap" id="m05"></div><div class="tipos" id="c05"></div></div>
+      <dl class="ficha"><dt>Data</dt><dd>nuts3_datos.csv. At municipal level there are 5 typologies (tipologias_perfil.csv), shown in the Map module.</dd><dt>Caution</dt><dd>Typology numbers can change between versions: read the name.</dd></dl></article>
+    <article class="card wide"><div class="tag"><b>06</b><span>LISA</span></div><h2 id="t06">Clusters of high vulnerability</h2>
+      <div class="split"><div class="amap" id="m06"></div><div><div class="ramp" id="r06"></div><div class="rows bars" id="c06"></div><p class="read">Local Moran's I of V (whole of Europe), without correction for multiple comparisons: exploratory. High-high: a vulnerable unit surrounded by vulnerable ones. Bars count high-high municipalities by country.</p></div></div></article>
+  </div>
+</section>
+<section class="s" id="futuro">
+  <div class="sechead"><h3 class="sec">Future</h3><p>Future exposure is scored against today's distribution; S and AC are held constant.</p></div>
+  <div class="grid">
+    <article class="card wide"><div class="tag"><b>07</b><span>Change map</span></div><h2 id="t07">Climate change by region</h2>
+      <div class="ctl"><label>Indicator <select id="v07"><option value="tx35">Days with Tmax &gt; 35 °C</option><option value="tx30">Days with Tmax &gt; 30 °C</option><option value="tn20">Nights with Tmin &gt; 20 °C</option><option value="tasmax_mean">Mean annual Tmax (°C)</option><option value="prtot">Annual rainfall (mm)</option></select></label>
+        <label>Scenario <select id="s07"><option value="ssp585_2090">SSP5-8.5 · 2081–2100</option><option value="ssp585_2050">SSP5-8.5 · 2041–2060</option><option value="ssp245_2090">SSP2-4.5 · 2081–2100</option><option value="ssp245_2050">SSP2-4.5 · 2041–2060</option></select></label></div>
+      <div class="split"><div class="amap" id="m07"></div><div><div class="ramp" id="r07"></div><div class="rows" id="c07"></div><p class="read">Change against 1995–2014, median of 5 NEX-GDDP-CMIP6 models (0.25°). Bars: population-weighted median by country.</p></div></div></article>
+    <article class="card wide"><div class="tag"><b>08</b><span>Future index</span></div><h2 id="t08">The index rises most where it is cooler today</h2>
+      <div class="tw"><table class="mt" id="c08"></table></div>
+      <p class="read">Population-weighted median of V (across Europe) today and with each scenario's exposure. Where temperatures rarely exceeded 30 or 35 °C, any increase pushes the future percentile close to 100: the jump means leaving local experience behind, not matching the south.</p></article>
+  </div>
+</section>
+<section class="s" id="validacion">
+  <div class="sechead"><h3 class="sec">Robustness and validation</h3><p>Does the ranking change if the weights change? Is V associated with mortality?</p></div>
+  <div class="grid">
+    <article class="card"><div class="tag"><b>09</b><span>Monte Carlo</span></div><h2 id="t09">Stability of the top quintile</h2>
+      <div class="rows bars" id="c09"></div>
+      <p class="read">1,000 weight draws. Bar: mean probability that a municipality in its country's top quintile stays there.</p></article>
+    <article class="card"><div class="tag"><b>10</b><span>Mortality</span></div><h2>Where V is higher, deaths rise more in hot weeks</h2>
+      <div class="tw"><table class="mt">
+       <thead><tr><th>Health measure (Eurostat)</th><th>Across Europe</th><th>Within countries</th></tr></thead>
+       <tbody><tr><td>Rise in deaths in the hottest weeks (NUTS3)</td><td><b>0.53</b></td><td>0.14</td></tr>
+       <tr><td>Mortality before age 65</td><td>0.23</td><td><b>0.46</b></td></tr>
+       <tr><td>Total mortality</td><td>0.11</td><td>0.43</td></tr>
+       <tr><td>Hospital discharges</td><td>−0.05</td><td>−0.24</td></tr></tbody></table></div>
+      <p class="read">Spearman correlations with V. In the hottest weeks of each summer (913 NUTS3 regions in 30 countries, 2015–2019 and 2022–2024) deaths rise by 9 %: by 3.6 % in the fifth of regions with the lowest V and by 12.1 % in the fifth with the highest. This is driven mainly by E (0.55) and AC (−0.41); S runs the other way (−0.25).</p>
+      <dl class="ficha"><dt>Caution</dt><dd>An association between regions, not proof of cause. Germany, Ireland, Croatia, Slovenia, Malta, North Macedonia, Bosnia and Kosovo are missing; the United Kingdom stops in 2020. Integrated dataset v1.1.</dd></dl></article>
+  </div>
+</section>
+<section class="s" id="refugios">
+  <div class="sechead"><h3 class="sec">Urban heat and cooling refuges</h3><p>Surface urban heat island from MODIS at 1 km (city against its countryside at the same altitude, summers 2018–2022), shade from buildings and trees, and refuge priority with and without vulnerability. Values exist only for municipalities with an urban area.</p></div>
+  <div class="grid">
+    <article class="card wide"><div class="tag"><b>11</b><span>Refuges</span></div><h2>Adding vulnerability keeps only 43 % of the most urgent municipalities by heat island in that group</h2>
+      <div class="ctl"><label>Show <select id="v11"><option value="prioridad_refugio_vuln">Priority with vulnerability</option><option value="prioridad_refugio_suhi">Priority by heat island only</option><option value="cambio_rango">Change when vulnerability is added</option><option value="suhi_noche">Night-time heat island</option><option value="sombra_total_pct">% of urban ground in shade</option><option value="refugio_pct_pob_alguno">% of people with a refuge nearby</option></select></label></div>
+      <div class="split"><div class="amap" id="m11"></div><div><div class="ramp" id="r11"></div><div class="rows bars" id="c11"></div></div></div>
+      <p class="read">Priority from 0 to 100 among the roughly 20,500 municipalities with an urban area (100 = most urgent). Heat island only: night weighs more than day. With vulnerability: mean of heat island, S and 100 − AC, without counting heat twice. The map shows the median of each NUTS3 region; the Map module shows municipalities. Refuge nearby: a library, community centre, sports hall or similar within 5 minutes' walk at an older person's pace, or a park of half a hectare within 8 minutes (OpenStreetMap, straight line with a detour margin).</p>
+      <dl class="ficha"><dt>Caution</dt><dd>This is ground-surface temperature, not air temperature. By day, in dry climates, the countryside heats up more than the city and the value is negative: there the night is what counts. Refuges are unverified candidates and OpenStreetMap is more complete in some countries than others. It ranks municipalities; it does not site refuges, which is what the neighbourhood atlas of 27 cities does.</dd></dl></article>
+  </div>
+</section>
+
+</div>
+
+<div id="mod-mapa" hidden>
+<section class="s"><div class="sechead"><h3 class="sec">Map</h3><p>Any indicator by NUTS3 region across Europe, or by municipality within a country. Click a unit to open its profile.</p></div>
+<article class="card wide"><div class="ctl"><label>Indicator <select id="vMapa"></select></label><label>Area <select id="pMapa"><option value="">All of Europe (NUTS3)</option></select></label></div>
+<div class="split"><div class="amap cmap" id="mMapa"></div><div><div class="ramp" id="rMapa"></div><p class="read" id="rdMapa"></p><div class="rows" id="topMapa"></div></div></div></article></section>
+</div>
+
+<div id="mod-ficha" hidden>
+<section class="s"><div class="sechead"><h3 class="sec">Municipality profile</h3><p>Everything available for one municipality, against its country's median.</p></div>
+<article class="card wide"><div class="ctl"><label>Country <select id="pFicha"></select></label><label>Municipality <input class="tsearch" id="qFicha" type="search" placeholder="Type at least 2 letters" autocomplete="off"></label></div>
+<div class="sugg" id="sFicha"></div>
+<div class="split"><div><h2 id="fNom"></h2><p class="lede" id="fSub"></p><div class="comp" id="fComp" style="margin:12px 0"></div><div class="amap" id="mFicha"></div></div><div class="kv" id="fKv"></div></div></article></section>
+</div>
+
+<div id="mod-datos" hidden>
+<section class="s"><div class="sechead"><h3 class="sec">Data</h3><p>Table of NUTS3 regions or of a country's municipalities. Click a header to sort and a municipality row to open its profile. Up to 400 rows are shown: use the search box.</p></div>
+<article class="card wide"><div class="ctl"><input class="tsearch" id="qDatos" type="search" placeholder="Search by name or code"><label>Area <select id="pDatos"><option value="">NUTS3 regions of all Europe</option></select></label><span id="nDatos"></span></div>
+<div class="tbox"><table class="mt" id="tDatos"></table></div></article></section>
+</div>
+
+<div id="mod-metodo" hidden>
+<section class="s"><div class="sechead"><h3 class="sec">Method and quality</h3></div>
+<div class="grid">
+<article class="card"><h2>Indicators in each component</h2><ul class="qa">
+<li><b>E, exposure:</b> days &gt; 35 °C, days &gt; 30 °C, nights &gt; 20 °C and annual maximum Tmax (NEX-GDDP-CMIP6, 1995–2014, median of 5 models, 0.25°). Checked against E-OBS 1991–2020: r = 0.75–0.95.</li>
+<li><b>S, sensitivity:</b> % aged 65+, % under 15, % born abroad, density (EU 2021 census 1 km grid; UK censuses), income (inverted), % of older people living alone (NUTS2) and % of dwellings built before 1981 (NUTS3).</li>
+<li><b>AC, adaptive capacity:</b> driving minutes to the nearest hospital (OSM, GISCO register), employment and unemployment rates (NUTS2) and GDP per capita in PPS (NUTS3).</li>
+<li>Each component is the mean of its indicators' percentiles; V = mean(E, S, 100 − AC). Minimums: E 3 of 4, S 3 of 7, AC 2 of 4. Nothing is imputed.</li>
+<li>Future: E under SSP2-4.5 and SSP5-8.5 in 2041–2060 and 2081–2100, scored against the historical distribution. S and AC do not change.</li>
+<li>Robustness: 1,000 weight draws, k-means, local Moran's I and a V without indicators inherited from the region.</li></ul></article>
+<article class="card"><h2>Layers added in v1.3</h2><ul class="qa">
+<li><b>Surface urban heat island</b> (MODIS, 1 km, summers 2018–2022, day and night): city against countryside at the same altitude (GMTED2010). Checked against Yale YCEO: night-time ρ 0.45 across 2,243 cities.</li>
+<li><b>Shade</b> from buildings (GHSL) and trees (Copernicus) with the sun at mid-height; candidate <b>refuges</b> from OpenStreetMap; <b>refuge priority</b> with and without vulnerability.</li>
+<li><b>Heat stress</b> UTCI (ERA5-HEAT), <b>drought</b> (European Drought Observatory), land surface temperature and greenness, building height and summer 2022 <b>excess deaths</b>.</li>
+<li><b>Regional surveys</b>: care (ESS 2014 and 2023/24, EIGE 2022), climate and energy (ESS 2016/17, 2020/22 and 2023/24) and, in Spain, INE by region (Health and Living Conditions surveys). The value belongs to the whole region and repeats in its municipalities; with fewer than 30 interviews it is left empty. They are not part of V.</li></ul></article>
+<article class="card"><h2>Known limitations</h2><ul class="qa">
+<li><b>Provisional income.</b> The harmonised municipal income dataset (doi:10.57745/TTIOKI) could not be downloaded (repository under maintenance). Eurostat household income by NUTS2 is used instead (EU and Norway), which does not separate municipalities within a region; ONS district income in the United Kingdom; municipal taxable income in Switzerland (national scale only). No income: Albania, Bosnia, Iceland, Kosovo, Liechtenstein, Montenegro, North Macedonia and Serbia. The calidad_renta column flags it.</li>
+<li>No V: Bosnia and Herzegovina, Kosovo and Liechtenstein. Partial S: Albania, Montenegro, North Macedonia and Serbia (no census grid; age inherited from NUTS3).</li>
+<li>Regional indicators (_reg, NUTS2/NUTS3) are identical for all municipalities in the region.</li>
+<li>Time to hospital: national registers use different criteria; ferries at 20 km/h with 15 min boarding (optimistic for small islands).</li>
+<li>The 0.25° grid smooths coasts, valleys and cities. The urban heat island is not part of E: it is shown separately, in plate 11 and on the map.</li>
+<li>Poland publishes place of birth for only part of its cells. Eurostat has no overcrowding at NUTS2/3.</li>
+<li>Air quality (CAMS 2020–2023: PM2.5, NO2, O3) is in the data but not in V.</li></ul></article>
+<article class="card wide"><h2>Sources and files</h2><p class="q">Boundaries: GISCO LAU 2024 and NUTS 2024, ONS, geoBoundaries. Population: EU 2021 census grid (GISCO, 1 km) and UK 2021 censuses. Climate: NASA NEX-GDDP-CMIP6 (GFDL-ESM4, IPSL-CM6A-LR, MPI-ESM1-2-HR, MRI-ESM2-0, UKESM1-0-LL) and E-OBS. Hazards: JRC (river floods), ECFAS (coastal), EFFIS (fires). Land: CORINE 2018, HRL imperviousness and tree cover. Air: CAMS. Economy and health: Eurostat, ONS, ESTV, ISTAT, INSEE, INE. Urban heat and refuges: MODIS, GMTED2010, GHSL, Copernicus, ERA5-HEAT, EDO, OpenStreetMap, Yale YCEO. Surveys: ESS, EIGE. Accessibility: OpenStreetMap and GISCO Healthcare. Full integrated dataset (98,123 municipalities, over 900 variables) in Excel, Parquet, CSV and GeoPackage: EUR_CONT_integrado_v1_3, on the WD Elements disk (10_DATOS_EUR_CONT) and in PENSARes_Corpus (10_DATOS/EUR_continental).</p></article>
+</div></section>
+</div>
+<footer><p>PENSARes · Continental Europe, 38 countries · data v1.3 · 22/12/2026. V = mean(E, S, 100 − AC); population-weighted percentiles. Provisional income until v2.</p></footer>
+</div>
+<div class="tip" id="tip" hidden></div>
+
+<script src="d3.v7.min.js"></script><script src="topojson-client.min.js"></script><script src="app_en.js"></script>
+</body></html>
