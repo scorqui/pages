@@ -290,7 +290,7 @@ input.tsearch{font:inherit;font-size:13px;padding:4px 8px;border:1px solid var(-
 <div class="herowrap"><header class="hero">
  <div class="hero-grid">
   <div>
-   <p class="eyebrow"><span>PENSARes · Europe · 38 countries · data v1.5 · 27/12/2026</span></p>
+   <p class="eyebrow"><span>PENSARes · Europe · 38 countries · data v1.6 · 28/12/2026</span></p>
    <h1>Europe <em>vulnerable</em> to heat</h1>
    <p class="lead">A climate and social vulnerability index for 98,123 municipalities and 1,428 NUTS3 regions of the European Union, EFTA, the United Kingdom and the Western Balkans, built with the same method as for the Canary Islands, the islands study and Africa: exposure, sensitivity and adaptive capacity, today and under the climate of 2050 and 2090.</p>
    <div class="hero-nums"><div><b>38</b><span>countries</span></div><div><b id="hnPob">—</b><span>inhabitants</span></div><div><b>98,123</b><span>municipalities</span></div><div><b>1,428</b><span>NUTS3 regions</span></div></div>
@@ -307,7 +307,7 @@ input.tsearch{font:inherit;font-size:13px;padding:4px 8px;border:1px solid var(-
   <label>Scale <select id="escala" aria-label="Percentile scale"><option value="europa">Percentile across Europe</option><option value="pais">Percentile within country</option></select></label>
   <nav class="chips sub" id="subnav" aria-label="Plate sections">
     <a href="#panorama">Overview</a><a href="#componentes">Components</a><a href="#tipologias">Typologies</a><a href="#futuro">Future</a><a href="#validacion">Validation</a><a href="#refugios">Refuges</a>
-  </nav>
+  <a href="#contexto-social">Social context</a></nav>
 </div></div>
 <div class="wrap">
 <header class="intro">
@@ -390,6 +390,18 @@ input.tsearch{font:inherit;font-size:13px;padding:4px 8px;border:1px solid var(-
   </div>
 </section>
 
+<section class="s" id="contexto-social">
+  <div class="sechead"><h3 class="sec">Work, housing, conflict and public finances</h3><p>New context variables. None of them enters V.</p></div>
+  <div class="grid">
+    <article class="card wide"><div class="tag"><b>12</b></div><h2 id="tCx"></h2>
+      <div class="ctl"><label>Show <select id="vCx"></select></label></div>
+      <div class="split"><div class="amap" id="mCx"></div><div class="side"><div class="ramp" id="rCx"></div><div class="rows bars" id="cCx"></div></div></div>
+      <p class="read" id="nCx"></p></article>
+    <article class="card wide"><div class="tag"><b>13</b></div><h2 id="hCx"></h2>
+      <div class="tw" style="overflow-x:auto"><table class="mt" id="pCx"></table></div>
+      <p class="read">The year is next to each figure. Select a heading to sort. Gross interest and debt of general government (Eurostat); the United Kingdom, Bosnia and other countries have no data. Social protection: people with at least one benefit, excluding health care (ILO). Government effectiveness: perceptions, from −2.5 (worst) to 2.5 (best) (World Bank). Data before 2018 are not shown. These are national figures: use them to compare countries, not municipalities.</p></article>
+  </div>
+</section>
 </div>
 
 <div id="mod-mapa" hidden>
@@ -414,6 +426,8 @@ input.tsearch{font:inherit;font-size:13px;padding:4px 8px;border:1px solid var(-
 <div id="mod-metodo" hidden>
 <section class="s"><div class="sechead"><h3 class="sec">Method and quality</h3></div>
 <div class="grid">
+<article class="card"><h2>Context variables added on 28/12/2026</h2><ul class="qa"><li>Farm work, 2020: Ormaza Zulueta et al. (2026), doi:10.5281/zenodo.24002665.</li><li>Air conditioning, 2020: Falchetta et al., v8, doi:10.5281/zenodo.18456618.</li><li>Organised violence, 2016–2025: UCDP GED 26.1 (Davies, Pettersson and Öberg, 2026; Sundberg and Melander, 2013).</li><li>Debt and interest: Eurostat, gov_10a_main and gov_10dd_edpt1, 21/10/2026. Social protection: ILO, ILOSTAT, SDG 1.3.1. Government effectiveness: World Bank, WGI 2026.</li><li>All these sources are CC BY 4.0; values per unit are our own calculation. They were tested against mortality in Europe, Brazil and Mexico and do not improve the index, so they stay as context.</li></ul></article>
+
 <article class="card"><h2>Indicators in each component</h2><ul class="qa">
 <li><b>E, exposure:</b> days &gt; 35 °C, days &gt; 30 °C, nights &gt; 20 °C and annual maximum Tmax (NEX-GDDP-CMIP6, 1995–2014, median of 5 models, 0.25°). Since v1.5 (27/12/2026), corrected month by month to the E-OBS 1995–2014 observed mean where people live: NEX-GDDP gave maxima that were too low on coasts and islands (Italy, Portugal, Malta, Cyprus, Croatia, Montenegro). Mean error against E-OBS by municipality: days &gt; 30 °C from 6.9 to 2.9; nights &gt; 20 °C from 3.4 to 1.3. Days &gt; 35 °C remain somewhat low on the coast (Malta, Portugal).</li>
 <li><b>S, sensitivity:</b> % aged 65+, % under 15, % born abroad, density (EU 2021 census 1 km grid; UK censuses), income (inverted), % of older people living alone (NUTS2) and % of dwellings built before 1981 (NUTS3).</li>
@@ -437,9 +451,9 @@ input.tsearch{font:inherit;font-size:13px;padding:4px 8px;border:1px solid var(-
 <article class="card wide"><h2>Sources and files</h2><p class="q">Boundaries: GISCO LAU 2024 and NUTS 2024, ONS, geoBoundaries. Population: EU 2021 census grid (GISCO, 1 km) and UK 2021 censuses. Climate: NASA NEX-GDDP-CMIP6 (GFDL-ESM4, IPSL-CM6A-LR, MPI-ESM1-2-HR, MRI-ESM2-0, UKESM1-0-LL) and E-OBS. Hazards: JRC (river floods), ECFAS (coastal), EFFIS (fires). Land: CORINE 2018, HRL imperviousness and tree cover. Air: CAMS. Economy and health: Eurostat, ONS, ESTV, ISTAT, INSEE, INE. Urban heat and refuges: MODIS, GMTED2010, GHSL, Copernicus, ERA5-HEAT, EDO, OpenStreetMap, Yale YCEO. Surveys: ESS, EIGE. Accessibility: OpenStreetMap and GISCO Healthcare. Full integrated dataset (98,123 municipalities, over 900 variables) in Excel, Parquet, CSV and GeoPackage: EUR_CONT_integrado_v1_3, on the WD Elements disk (10_DATOS_EUR_CONT) and in PENSARes_Corpus (10_DATOS/EUR_continental).</p></article>
 </div></section>
 </div>
-<footer><p>PENSARes · Continental Europe, 38 countries · data v1.5 · 27/12/2026. V = mean(E, S, 100 − AC); population-weighted percentiles. Provisional income until v2.</p></footer>
+<footer><p>PENSARes · Continental Europe, 38 countries · data v1.6 · 28/12/2026. V = mean(E, S, 100 − AC); population-weighted percentiles. Provisional income until v2.</p></footer>
 </div>
 <div class="tip" id="tip" hidden></div>
 
-<script src="d3.v7.min.js"></script><script src="topojson-client.min.js"></script><script src="app_en.js"></script>
+<script src="d3.v7.min.js"></script><script src="topojson-client.min.js"></script><script src="app_en.js?v=20261228"></script>
 </body></html>
