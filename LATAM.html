@@ -259,8 +259,8 @@ table.mt th.s{cursor:pointer}
 .pz-tools a.langsw{display:inline-flex;align-items:center;border:1px solid var(--line);background:var(--paper);color:var(--muted);border-radius:999px;padding:.34rem .75rem;font:600 12px var(--body);text-decoration:none}
 .pz-tools a.langsw:hover{color:var(--ink);border-color:var(--muted)}
 
-#mod-ficha .ctl,#mod-ficha .ctl label,#mod-ficha .split>*{min-width:0;max-width:100%}#mod-ficha select{max-width:100%;min-width:0}#mod-ficha .card{min-width:0}
-@media(max-width:560px){#mod-ficha .split{grid-template-columns:minmax(0,1fr)}#mod-ficha .ctl label{flex-wrap:wrap}}
+#mod-ficha .ctl,#mod-ficha .ctl label,#mod-ficha .split>*,#mod-mapa .ctl,#mod-mapa .ctl label{min-width:0;max-width:100%}#mod-ficha select,#mod-mapa select{max-width:100%;min-width:0}#mod-ficha .card,#mod-mapa .card{min-width:0}
+@media(max-width:560px){#mod-ficha .split{grid-template-columns:minmax(0,1fr)}#mod-ficha .ctl label,#mod-mapa .ctl label{flex-wrap:wrap}}
 .amap canvas{width:100%;height:auto;display:block}
 .mu{color:var(--muted);font-size:13px}
 .side{display:grid;gap:10px;align-content:start;min-width:0}
@@ -383,7 +383,7 @@ section.s+section.s{margin-top:28px}
     <article class="card wide"><div class="tag"><b>14</b></div><h2 id="t14"></h2>
       <div class="ctl"><label>Escenario <select id="s14"><option value="ssp245_2050">SSP2-4.5, 2041–2060</option><option value="ssp245_2090">SSP2-4.5, 2081–2100</option><option value="ssp585_2050">SSP5-8.5, 2041–2060</option><option value="ssp585_2090">SSP5-8.5, 2081–2100</option></select></label></div>
       <div class="tw"><table class="mt" id="c14"></table></div>
-      <p class="read">Personas-día: habitantes por días al año de 35 °C o más. «Solo clima» deja la población como hoy. La población futura no recoge las mudanzas dentro de cada país.</p></article>
+      <p class="read">Personas-día: habitantes por días al año de más de 35 °C. «Solo clima» deja la población como hoy. La población futura no recoge las mudanzas dentro de cada país.</p></article>
     <article class="card wide"><div class="tag"><b>15</b></div><h2 id="t15"></h2>
       <div class="split"><div class="amap" id="m15"></div><div class="side"><div class="ramp" id="r15"></div><div class="rows bars" id="c15"></div><p class="read" id="rd15"></p></div></div></article>
   </div>
@@ -422,7 +422,7 @@ section.s+section.s{margin-top:28px}
 <li>Agua: Aqueduct no llega a 2090 y se repite el valor de 2050.</li>
 <li>Uruguay usa secciones censales y El Salvador, sus 44 municipios actuales.</li>
 <li>Los límites de los municipios de Nicaragua, El Salvador y Surinam son aproximados. Algunos de Surinam, como los de Paramaribo, están desplazados unos 2 km. Sirven para el mapa, no para medir.</li>
-<li>La población viene de WorldPop. En Guyana recoge el 97,9 % del total; en los demás países, más del 99,5 %. En Guatemala algunos municipios se apartan bastante del censo. En Bolivia, desde la versión 1.3, el total de cada municipio es el del censo de 2024, porque WorldPop situaba mal al 12 % de la gente.</li>
+<li>La población viene de WorldPop. En Guyana recoge el 97,9 % del total; en los demás países, más del 99,5 %. El reparto se aparta más de un 25 % del censo en un tercio de las secciones de Uruguay, el 22 % de los municipios de Guatemala y el 7 % de los de Chile. En Bolivia, desde la versión 1.3, el total de cada municipio es el del censo de 2024, porque WorldPop situaba mal al 12 % de la gente.</li>
 <li>El contorno de los municipios está simplificado y no sirve para medir superficies. Las fronteras son las de Natural Earth y no implican una posición sobre territorios en disputa.</li></ul></article>
 <article class="card"><h2>Peligros y contexto</h2><ul class="qa">
 <li>Se añadieron en la versión 1.2 y no entran en V. La versión 1.3 sí cambia V, por la temperatura de la costa y la población de Bolivia.</li>
