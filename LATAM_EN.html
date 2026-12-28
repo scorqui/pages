@@ -349,7 +349,7 @@ section.s+section.s{margin-top:28px}
     <article class="card wide"><div class="tag"><b>07</b></div><h2 id="t07"></h2>
       <div class="ctl"><label>Indicator <select id="v07"><option value="tx35">Days above 35 °C</option><option value="tn20">Nights above 20 °C</option><option value="tn25">Nights above 25 °C</option><option value="tasmax_mean">Mean maximum temperature</option><option value="prtot">Annual rainfall</option><option value="cdd">Longest dry spell</option></select></label>
         <label>Scenario <select id="s07"><option value="ssp585_2090">SSP5-8.5, 2081–2100</option><option value="ssp585_2050">SSP5-8.5, 2041–2060</option><option value="ssp245_2090">SSP2-4.5, 2081–2100</option><option value="ssp245_2050">SSP2-4.5, 2041–2060</option></select></label></div>
-      <div class="split"><div class="amap" id="m07"></div><div class="side"><div class="ramp" id="r07"></div><div class="rows bars" id="c07"></div><p class="read">Change from 1995–2014, median of 5 NEX-GDDP-CMIP6 models. Bars show the change for the median person in each country.</p></div></div></article>
+      <div class="split"><div class="amap" id="m07"></div><div class="side"><div class="ramp" id="r07"></div><div class="rows bars" id="c07"></div><p class="read">Change from 1995–2014, median of 5 NEX-GDDP-CMIP6 models. Bars show the change for the median person in each country. Days above 35 °C are a rough guide on the coast: an error of 1 °C in the mean changes them a lot.</p></div></div></article>
     <article class="card wide"><div class="tag"><b>08</b></div><h2 id="t08"></h2>
       <div class="tw"><table class="mt" id="c08"></table></div>
       <p class="read">V for the median person in each country, always across the 20 countries. Future exposure is scored on today’s scale.</p></article>
@@ -430,7 +430,7 @@ section.s+section.s{margin-top:28px}
 <li>Poverty in Peru is the midpoint of the range published by INEI.</li></ul></article>
 <article class="card"><h2>Known limits</h2><ul class="qa">
 <li>Mountains: in 59 municipalities, 42 of them in Peru, the climate cell is more than 1,000 m above or below where people live. The Map offers V corrected for altitude, and the profile warns when the gap exceeds 500 m.</li>
-<li>Coast: the models treat part of the coast and the islands as sea. Since version 1.3, in 2,053 municipalities within 75 km of the sea, temperature is adjusted month by month to that observed in 1995–2014 (CHIRTS, TerraClimate and stations). Future change uses the same adjustment. Days above 35 °C improve little and are the least certain figure on the coast.</li>
+<li>Coast: the models treat part of the coast and the islands as sea. Since version 1.3, in 2,053 municipalities within 75 km of the sea, temperature is adjusted month by month to that observed in 1995–2014 (CHIRTS, TerraClimate and stations). Future change uses the same adjustment. Days above 35 °C improve little and are the least certain figure on the coast: an error of 1 °C in the mean changes them a lot.</li>
 <li>Age: in Colombia, Paraguay, Belize and Bolivia all municipalities in the same province or department share one age structure.</li>
 <li>On the coast of Peru the models give too much rain, because the cell mixes coast and highlands.</li>
 <li>Water: Aqueduct does not reach 2090, so the 2050 value is repeated.</li>

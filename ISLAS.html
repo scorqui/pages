@@ -228,7 +228,7 @@ table.rsum td{padding:5px 0}table.rsum tr{border-top:1px solid var(--line)}
 <div class="herowrap"><header class="hero">
  <div class="hero-grid">
   <div>
-   <p class="eyebrow"><span>PENSARes · Espacios insulares · datos v4.9 · 27/12/2026</span></p>
+   <p class="eyebrow"><span>PENSARes · Espacios insulares · datos v4.11 · 28/12/2026</span></p>
    <h1>Islas <em>comparadas</em></h1>
    <p class="lead">Vulnerabilidad al calor y al clima de Canarias frente a 42 territorios insulares de Europa y del mundo, con España como referencia. Elige una isla en la barra de abajo y queda resaltada en todos los gráficos.</p>
    <div class="hero-nums"><div><b>43</b><span>territorios</span></div><div><b id="hnPob">25,2 M</b><span>habitantes</span></div><div><b id="hnU">92.692</b><span>unidades finas</span></div><div><b>16</b><span>láminas</span></div></div>
@@ -1114,6 +1114,7 @@ card('calidad',{n:"v3",kind:"Pendiente",t:"Lo que falta y lo que llega",
       'Corregido en v4.3: en Wight y Anglesey (y en Lofoten, Åland, Gotland/Öland, islas danesas y Estonia) ni los días > 35 °C ni las noches tropicales varían dentro del país, y en v4.2 cualquier noche tropical futura saltaba al percentil más alto. Ahora el calor de E se mide ahí con la temperatura máxima media diaria, hoy y en 2050, lo que cambia también su V actual (Wight 53,9 → 56,0; Lofoten 49,7 → 46,1). V 2050 SSP2-4.5 / SSP5-8.5: Wight 59,5 / 59,5; Anglesey 39,4 / 42,8; Lofoten 51,9 / 53,7. El futuro sólo se calcula en unidades con referencia climática.',
       'Aviso para comparar escenarios: EURO-CORDEX va sin corrección de sesgo y con pocos bloques de 5 años, y en el 37 % de las unidades europeas SSP5-8.5 queda por debajo de SSP2-4.5. En las islas danesas el V 2050 SSP2-4.5 baja respecto a hoy por el mismo ruido. Usar los días > 35 °C y las noches tropicales en valor absoluto.',
       'Huecos de las islas nuevas: sin renta en Mauricio, Saint-Martin/Saint-Barthélemy, Wight y Anglesey; Lofoten con 67+ en vez de 65+ y sin paro fino; paro aproximado en el Tirreno; envejecimiento 2050 sin proyección en Wight, Anglesey y Mauricio.',
+      'Nuevo en v4.11: máxima media de los tres meses más cálidos en 12 territorios (Datos brutos, Clima y entorno). Los días de más de 35 °C son solo orientativos en costas e islas: un error de 1 °C en la media los cambia mucho. Para comparar lugares sirve mejor esa máxima. En Wight, Anglesey y el Tirreno viene del modelo sin corregir. V no cambia.',
       'Corregido en v4.9: NEX-GDDP-CMIP6 subestimaba las máximas y exageraba las noches cálidas en islas que trata como mar. En Hawái, Puerto Rico, Okinawa, Mauricio, Nueva Caledonia, Polinesia, Tasmania, Lofoten y Saint-Martin/Saint-Barthélemy, cada modelo se ajusta mes a mes a la media observada 1995–2014 (CHIRTS y TerraClimate con estaciones) y se recuentan días y noches. Wight, Anglesey y el Tirreno siguen igual. Cambia E y, con él, V hoy y en 2050; también se recalculan con los guiones originales las tipologías, LISA, la sensibilidad, el tamaño de unidad y la dispersión de V. La validación con la mortalidad y el UMAP siguen siendo los de la v4.3.',       'Ya disponible: Excel georreferenciado integrado v4.3 (131.267 unidades, 44 territorios, 20 hojas) con Parquet y GeoPackage, en el corpus, carpeta resultados.'
     ]).join('li').text(d=>d)}});
 
@@ -1308,6 +1309,7 @@ async function printReport(){
 }
 
 /* ================= DATOS BRUTOS ================= */
+const TX3={"AUS_TASMANIA": [22.1, 1.6, 0], "FRA_SXM_BLM": [31.6, 1.5, 0], "GBR_ANGLESEY": [18.9, 1.2, 1], "GBR_WIGHT": [20.2, 2.1, 1], "ITA_ISOLE_TIRRENO": [28.6, 2.8, 1], "JPN_OKINAWA": [31.3, 1.5, 0], "MUS": [29.6, 1.3, 0], "NCL": [30.3, 1.4, 0], "NOR_LOFOTEN": [14.5, 1.8, 0], "PYF": [30.5, 1.1, 0], "USA_HAWAII": [30.3, 1.7, 0], "USA_PUERTORICO": [32.4, 1.4, 0]},tx3s=t=>TX3[t.c]?[TX3[t.c][2]?'NEX-GDDP-CMIP6 sin corregir':'CHIRTS o TerraClimate con estaciones GHCN; cambio, NEX-GDDP-CMIP6',TX3[t.c][2]?'G':'D',null]:null;
 const BR={
  'Lo esencial':[
   ['pob','Población 2025','hab.',t=>t.pob,null,'GHSL R2023A.'],
@@ -1352,7 +1354,9 @@ const BR={
   ['LST','Temperatura de superficie en verano','°C',t=>t.raw.LST_verano,null,'Landsat; MODIS donde Landsat no da dato.'],
   ['NDVI','Verdor en verano (NDVI)','índice',t=>t.raw.NDVI,null,'Sentinel-2.'],
   ['pm25','PM2,5','µg/m³',t=>t.raw.pm25,null,'ACAG 2023 por satélite.'],
-  ['d35','Días > 35 °C (referencia)','días/año',t=>t.raw.dias35_ref,'dias35','EURO-CORDEX, DRIAS o NEX-GDDP según la isla.'],
+  ['d35','Días > 35 °C (referencia)','días/año',t=>t.raw.dias35_ref,'dias35','EURO-CORDEX, DRIAS o NEX-GDDP según la isla. Solo orientativos: un error de 1 °C en la media los cambia mucho.'],
+  ['tx3','Máxima media de los tres meses más cálidos','°C',t=>TX3[t.c]?TX3[t.c][0]:null,tx3s,'1995–2014, mediana de unidades, sin ponderar. Solo en 12 territorios.'],
+  ['tx3d','Cambio de esa máxima hacia 2050 (SSP5-8.5)','°C',t=>TX3[t.c]?TX3[t.c][1]:null,tx3s,'2041–2060 frente a 1995–2014, mediana de 5 modelos.'],
   ['nt','Noches tropicales 2050','noches/año',t=>t.raw.noches_trop_2050,null,''],
   ['dT','ΔT media 2041–2070 (SSP3-7.0)','°C',t=>t.raw.anom_T_2050_ssp370,null,'CHELSA V2.1, mediana de 5 modelos.']],
  'Costa y acceso':[
