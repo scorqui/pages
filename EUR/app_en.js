@@ -7,6 +7,7 @@ const nf=(v,d=1)=>!ok(v)?'—':(+v).toLocaleString('en-GB',{minimumFractionDigit
 const nf0=v=>nf(v,0);
 const sgn=(v,d=1)=>!ok(v)?'—':(v>0?'+':'')+nf(v,d);
 const tip=$('tip');
+const porque=d=>['BA','LI','XK'].includes(d.pais)&&!ok(d.V_pais)&&!ok(d.V_europa)?'<br>'+(ok(d.S_pais)?'No index: there are no income data for this country.':'No index: social data are missing for this country.'):'';
 function showTip(e,h){tip.innerHTML=h;tip.hidden=false;tip.style.left=Math.max(4,Math.min(e.clientX+14,innerWidth-270))+'px';tip.style.top=Math.min(e.clientY+14,innerHeight-130)+'px'}
 function hideTip(){tip.hidden=true}
 
@@ -67,7 +68,7 @@ function drawMap(el,opt){
   svg.append('g').selectAll('path').data(PAF).join('path').attr('class','ctx').attr('d',path);
   svg.append('g').selectAll('path').data(feats).join('path').attr('class',f=>'u'+(opt.sel&&opt.sel(f)?' sel':'')).attr('d',path)
     .attr('fill',f=>opt.fill(f.d)??'var(--na)')
-    .on('mousemove',(e,f)=>showTip(e,`<b>${esc(f.d.nombre)}</b> · ${esc(pName[f.d.pais]||f.d.pais)}<br>${opt.tip(f.d)}`))
+    .on('mousemove',(e,f)=>showTip(e,`<b>${esc(f.d.nombre)}</b> · ${esc(pName[f.d.pais]||f.d.pais)}<br>${opt.tip(f.d)}${porque(f.d)}`))
     .on('mouseleave',hideTip).on('click',(e,f)=>{hideTip();opt.click&&opt.click(f.d)});
   if(opt.bord!==false)svg.append('g').selectAll('path').data(PAF).join('path').attr('class','bord').attr('d',path);
 }
@@ -90,7 +91,7 @@ function drawCanvas(el,opt){
   c.strokeStyle=C('var(--ink)');c.globalAlpha=.55;c.lineWidth=.7;PAF.forEach(f=>{c.beginPath();p(f);c.stroke()});c.globalAlpha=1;
   if(opt.sel){feats.filter(opt.sel).forEach(f=>{c.beginPath();p(f);c.strokeStyle=C('var(--fx)');c.lineWidth=2.2;c.stroke()})}
   const at=e=>{const r=cv.getBoundingClientRect();const x=Math.floor((e.clientX-r.left)/r.width*W),y=Math.floor((e.clientY-r.top)/r.height*H);const d=k.getImageData(x,y,1,1).data;const id=d[0]+(d[1]<<8)+(d[2]<<16);return id?feats[id-1]:null};
-  cv.onmousemove=e=>{const f=at(e);if(f)showTip(e,`<b>${esc(f.d.nombre)}</b> · ${esc(pName[f.d.pais])}<br>${opt.tip(f.d)}`);else hideTip()};
+  cv.onmousemove=e=>{const f=at(e);if(f)showTip(e,`<b>${esc(f.d.nombre)}</b> · ${esc(pName[f.d.pais])}<br>${opt.tip(f.d)}${porque(f.d)}`);else hideTip()};
   cv.onmouseleave=hideTip;cv.onclick=e=>{const f=at(e);hideTip();if(f&&opt.click)opt.click(f.d)};
 }
 const rs=document.createElement('div');rs.style.display='none';document.body.appendChild(rs);

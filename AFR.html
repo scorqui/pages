@@ -36311,6 +36311,7 @@ const nf0=v=>nf(v,0);
 const sgn=(v,d=1)=>v==null||isNaN(v)?'—':(v>0?'+':'')+nf(v,d);
 const tip=$('tip');
 function showTip(e,h){tip.innerHTML=h;tip.hidden=false;tip.style.left=Math.max(4,Math.min(e.clientX+14,innerWidth-270))+'px';tip.style.top=Math.min(e.clientY+14,innerHeight-130)+'px'}
+const porque=d=>d.V_pais==null&&d.pob2025===0?'<br>Sin índice: la base de población no le asigna habitantes.':'';
 function hideTip(){tip.hidden=true}
 
 let GEO,CTX,D,D3,PR,TP,MC,CORR,CMP;
@@ -36364,7 +36365,7 @@ function drawMap(el,opt){
   svg.append('g').selectAll('path').data(ctxF).join('path').attr('class','ctx').attr('d',path);
   svg.append('g').selectAll('path').data(feats).join('path').attr('class',f=>'u'+(SEL===f.d.codigo?' sel':'')).attr('d',path)
     .attr('fill',f=>{const c=opt.fill(f.d);return c??'var(--na)'})
-    .on('mousemove',(e,f)=>showTip(e,`<b>${esc(f.d.nombre)}</b> · ${esc(f.d.adm1)}<br>${esc(pName[f.d.iso3])}<br>${opt.tip(f.d)}`))
+    .on('mousemove',(e,f)=>showTip(e,`<b>${esc(f.d.nombre)}</b> · ${esc(f.d.adm1)}<br>${esc(pName[f.d.iso3])}<br>${opt.tip(f.d)}${porque(f.d)}`))
     .on('mouseleave',hideTip).on('click',(e,f)=>{hideTip();openFicha(f.d.codigo)});
   svg.append('g').selectAll('path').data(ctxF.filter(f=>f.properties.piloto&&isoIn(f.properties.iso3_piloto,opt.iso))).join('path').attr('class','bord').attr('d',path);
 }

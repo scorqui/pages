@@ -3430,6 +3430,7 @@ const nf=(v,d=1)=>ok(v)?(+v).toLocaleString(LOC,{minimumFractionDigits:d,maximum
 const nf0=v=>nf(v,0),sgn=(v,d=1)=>ok(v)?(v>0?'+':'')+nf(v,d):'—';
 const tip=$('tip');
 function showTip(e,h){tip.innerHTML=h;tip.hidden=false;tip.style.left=Math.max(4,Math.min(e.clientX+14,innerWidth-270))+'px';tip.style.top=Math.min(e.clientY+14,innerHeight-130)+'px'}
+const porque=d=>!ok(d.V)&&d.pob2025===0?'<br>'+t('Sin índice: la base de población no le asigna habitantes.','No index: the population dataset assigns no inhabitants here.'):'';
 function hideTip(){tip.hidden=true}
 
 /* ---- datos ---- */
@@ -3497,7 +3498,7 @@ function drawMap(el,opt){
     if(w<16){c.beginPath();c.arc((f.b[0]+f.b[2])/2*k+tx,(f.b[1]+f.b[3])/2*k+ty,11,0,7);c.stroke()}}}
   const at=e=>{const r=cv.getBoundingClientRect(),X=(e.clientX-r.left)/r.width*W,Y=(e.clientY-r.top)/r.height*H,q=DT.find(q=>Math.hypot(q.x-X,q.y-Y)<9);if(q)return q;const x=(X-tx)/k,y=(Y-ty)/k,f=feats.find(f=>!small.has(f)&&x>=f.b[0]&&x<=f.b[2]&&y>=f.b[1]&&y<=f.b[3]&&hit.isPointInPath(f.p,x,y,'evenodd'));return f?{fs:[f],v:opt.val(f.d)}:null};
   const many=q=>q.fs.length>1;
-  cv.onmousemove=e=>{const q=at(e);cv.style.cursor=q?'pointer':'';if(!q)return hideTip();const d=q.fs[0].d;showTip(e,`<b>${esc(many(q)?pName[d.iso3]:d.nombre)}</b>${many(q)?`<br>${t('media de','mean of')} ${q.fs.length} ${t('zonas','areas')}`:loc(d)?`<br>${esc(loc(d))}`:''}<br>${esc(opt.name)}: <b>${ok(q.v)?opt.fmt(q.v):t('sin dato','no data')}</b>`)};
+  cv.onmousemove=e=>{const q=at(e);cv.style.cursor=q?'pointer':'';if(!q)return hideTip();const d=q.fs[0].d;showTip(e,`<b>${esc(many(q)?pName[d.iso3]:d.nombre)}</b>${many(q)?`<br>${t('media de','mean of')} ${q.fs.length} ${t('zonas','areas')}`:loc(d)?`<br>${esc(loc(d))}`:''}<br>${esc(opt.name)}: <b>${ok(q.v)?opt.fmt(q.v):t('sin dato','no data')}</b>${many(q)?'':porque(d)}`)};
   cv.onmouseleave=hideTip;cv.onclick=e=>{const q=at(e);hideTip();if(!q)return;many(q)&&opt.zoom?opt.zoom(q.fs[0].d.iso3):openFicha(q.fs[0].d.k)};
 }
 /* dispersión en canvas con ejes 0–100 */
