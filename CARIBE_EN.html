@@ -358,7 +358,7 @@ section.s+section.s{margin-top:28px}
     <article class="card wide"><div class="tag"><b>06</b></div><h2 id="t06"></h2>
       <div class="ctl"><label>Compare <select id="v06"><option value="tx3m">Daytime highs, 3 hottest months</option><option value="tn3m">Night-time lows, 3 hottest months</option><option value="pct65">Population aged 65 and over</option><option value="grdi">Relative deprivation</option><option value="pib">GDP per capita</option></select></label></div>
       <div class="rows" id="c06"></div>
-      <p class="read">Line: median. Band: 10% to 90% of the population. These are absolute values: the Canary Islands, Puerto Rico, Guadeloupe and Martinique are not part of the Caribbean index percentiles, and their V in other portals cannot be compared with this one. GDP for the Canary Islands is by island.</p></article>
+      <p class="read">Line: median. Band: 10% to 90% of the population. These are absolute values: the Canary Islands, Puerto Rico, Guadeloupe and Martinique are not part of the Caribbean index percentiles, and their V in other portals cannot be compared with this one. GDP for the Canary Islands is by island. Daytime highs for the Canary Islands come from weather stations (AdapteCCa), because CHIRTS, the source for the rest, shows more heat there the higher the place. Night-time lows are from TerraClimate in every territory; on the Canary coast they run about 0.8 °C too low, so the night-time gap with the Caribbean may be slightly smaller.</p></article>
   </div>
 </section>
 <section class="s" id="futuro">
@@ -438,7 +438,7 @@ section.s+section.s{margin-top:28px}
 <li>Curaçao: the statistics office refers to personal use with citation. Check before any other use.</li>
 <li>Outlines for Cuba, Jamaica, Trinidad and Tobago, and Saint Vincent (ODbL), and for Grenada and Saint Kitts and Nevis (CC BY-SA 2.0), are shared under those same licences.</li></ul></article>
 <article class="card wide"><h2>Source and licence of outlines</h2><div class="tw"><table class="mt st" id="cLic"></table></div></article>
-<article class="card wide"><h2>Sources</h2><p class="q">Population: WorldPop R2025A (CC BY 4.0); STATIN (Jamaica); CSO (Trinidad and Tobago); CBS Curaçao; Statistics Netherlands (CC BY 4.0); US Census Bureau; census reports gathered by CARICOM. Age: WorldPop and, in Haiti and Trinidad and Tobago, HDX COD-PS (CC BY-IGO). Deprivation: GRDI v1, CIESIN, SEDAC (CC BY 4.0). GDP per capita: Kummu et al., 2025 (CC BY 4.0). Climate: CHIRTSmax (Climate Hazards Center, UCSB), TerraClimate and NASA NEX-GDDP-CMIP6. Stations: GHCN-Daily, NOAA. Context, outside the index: PM2.5 from SatPM V6, greenness from MODIS, rainfall from CHIRPS, cyclones from IBTrACS and UTCI from ERA5-HEAT. Neighbouring coasts: Natural Earth.</p></article>
+<article class="card wide"><h2>Sources</h2><p class="q">Population: WorldPop R2025A (CC BY 4.0); STATIN (Jamaica); CSO (Trinidad and Tobago); CBS Curaçao; Statistics Netherlands (CC BY 4.0); US Census Bureau; census reports gathered by CARICOM. Age: WorldPop and, in Haiti and Trinidad and Tobago, HDX COD-PS (CC BY-IGO). Deprivation: GRDI v1, CIESIN, SEDAC (CC BY 4.0). GDP per capita: Kummu et al., 2025 (CC BY 4.0). Climate: CHIRTSmax (Climate Hazards Center, UCSB), TerraClimate and NASA NEX-GDDP-CMIP6. Stations: GHCN-Daily, NOAA; in the Canary Islands, AdapteCCa. Context, outside the index: PM2.5 from SatPM V6, greenness from MODIS, rainfall from CHIRPS, cyclones from IBTrACS and UTCI from ERA5-HEAT. Neighbouring coasts: Natural Earth.</p></article>
 </div></section></div>
 <footer><p>PENSARes · Caribbean · data v1.3 · 30/12/2026</p></footer>
 </div>
@@ -1899,7 +1899,7 @@ CUW,Curazao,1.0,156115.0,32.59,32.59,32.59,26.49,26.49,26.49,24.68,24.68,24.68,,
 CYM,Islas Caimán,3.0,71105.0,31.56,31.77,31.78,24.71,25.39,25.41,9.03,9.24,16.15,29.32,29.92,48.81,54054.82,84044.79,84987.66
 DMA,Dominica,10.0,66057.0,31.83,32.16,32.18,23.31,23.53,24.24,13.08,13.08,13.08,44.22,54.99,66.81,11137.67,24097.62,27678.33
 DOM,República Dominicana,155.0,11475126.0,32.09,33.14,33.56,21.24,23.13,23.76,6.03,8.37,10.06,28.02,38.37,53.55,19340.84,25233.05,40388.61
-ESP_CANARIAS,Canarias,88.0,2141357.0,25.91,27.25,29.36,,,,12.79,19.46,21.27,20.71,25.47,42.49,40063.3,41312.47,41440.0
+ESP_CANARIAS,Canarias,88.0,2141357.0,25.08,26.32,28.27,17.74,19.55,20.43,12.79,19.46,21.27,20.71,25.47,42.49,40063.3,41312.47,41440.0
 GLP_dep971,Guadalupe,32.0,391441.0,30.75,31.66,31.76,23.58,24.28,24.46,14.57,21.2,26.72,24.06,40.65,56.7,28374.63,32122.69,36540.51
 GRD,Granada,7.0,109021.0,30.69,30.99,31.08,23.53,24.1,24.55,12.43,12.43,12.43,39.13,51.97,55.77,12886.02,14843.38,28758.98
 HTI,Haití,140.0,11839919.0,30.87,32.39,33.44,20.11,21.77,23.38,2.82,4.5,6.41,52.04,74.81,82.42,2195.15,3282.62,5239.0
@@ -5031,7 +5031,7 @@ const L06={tx3m:['°C',1],tn3m:['°C',1],pct65:['%',1],grdi:['',0],pib:['$',0]};
 function d06(){const k=$('v06').value,[u,dd]=L06[k],R=CMP.filter(c=>ok(c[k+'_mediana'])),g=i=>CMP.find(c=>c.ambito===i)[k+'_mediana'],F=v=>nf(v,dd)+(u==='%'?(EN?'%':' %'):u?' '+u:'');
   const ca=g('ESP_CANARIAS'),cb=g('CARIBE_23'),ex=R.flatMap(c=>[c[k+'_p10'],c[k+'_p90']]),X=d3.scaleLinear(k==='tx3m'||k==='tn3m'?[Math.floor(d3.min(ex)),Math.ceil(d3.max(ex))]:[0,d3.max(ex)],[0,100]);
   $('t06').textContent=k==='tx3m'?t(`Las tardes de los meses más cálidos llegan a ${F(cb)} en el Caribe y a ${F(ca)} en Canarias`,`Daytime highs in the hottest months reach ${F(cb)} in the Caribbean and ${F(ca)} in the Canary Islands`)
-   :k==='tn3m'?t(`Las noches de los meses más cálidos bajan a ${F(cb)} en el Caribe; falta el dato de Canarias`,`Nights in the hottest months fall to ${F(cb)} in the Caribbean; data for the Canary Islands are missing`)
+   :k==='tn3m'?t(`Las noches de los meses más cálidos bajan a ${F(cb)} en el Caribe y a ${F(ca)} en Canarias`,`Nights in the hottest months fall to ${F(cb)} in the Caribbean and ${F(ca)} in the Canary Islands`)
    :k==='pct65'?t(`Canarias está mucho más envejecida: ${F(ca)} de 65 años y más, frente a ${F(cb)} en el Caribe`,`The Canary Islands are much older: ${F(ca)} aged 65 and over, against ${F(cb)} in the Caribbean`)
    :k==='grdi'?t(`La privación es mayor en el Caribe: ${F(cb)} puntos, frente a ${F(ca)} en Canarias`,`Deprivation is higher in the Caribbean: ${F(cb)} points, against ${F(ca)} in the Canary Islands`)
    :t(`El PIB por habitante de Canarias es ${nf(ca/cb,1)} veces el del Caribe`,`GDP per capita in the Canary Islands is ${nf(ca/cb,1)} times that of the Caribbean`);
