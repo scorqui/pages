@@ -1,0 +1,18 @@
+Columnas de encuestas en lau_datos/*.csv y nuts3_datos.csv (PENSARes, 2026)
+
+cui_ess11_*, cli_ess8_*, cli_ess11_*: porcentajes por región adaptados de la European Social Survey
+(Adapted from ESS Rounds 8 and 11). Fuente: European Social Survey European Research Infrastructure (ESS ERIC)
+(2023) ESS8 - integrated file, edition 2.3 [Data set], https://doi.org/10.21338/ess8e02_3; (2026) ESS11 -
+integrated file, edition 4.3 [Data set], https://doi.org/10.21338/ess11e04_3. Sikt - Norwegian Agency for Shared
+Services in Education and Research. Datos libres en https://www.europeansocialsurvey.org/data-portal.
+Estas columnas se distribuyen con licencia CC BY-NC-SA 4.0 (https://creativecommons.org/licenses/by-nc-sa/4.0/),
+solo para usos no comerciales. ESS ERIC no ha revisado ni avala este trabajo.
+
+cui_eige22_*: porcentaje por región calculado por PENSARes con la encuesta de EIGE de 2022 sobre brechas de género
+en los cuidados no remunerados (CARE), distribuida por GESIS, ZA8752, https://doi.org/10.4232/1.14218.
+GESIS clasifica el estudio en la categoría de acceso A (datos para investigación académica y docencia):
+solo agregados, sin microdatos, para usos académicos no comerciales y citando la fuente.
+
+ine_*: Instituto Nacional de Estadística (España).
+
+Con menos de 30 entrevistas por región el valor está vacío. Los valores son de toda la región y se repiten en sus municipios.
